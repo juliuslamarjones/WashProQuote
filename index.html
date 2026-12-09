@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wash Pro Quote — Voice Estimator, Bundles &amp; Invoice</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #070d19;
+      --panel: #0d1628;
+      --panel-alt: #091324;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --orange: #f97316;
+      --green: #22c55e;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px 14px 56px;
+    }
+
+    .app-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .header-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-card h1 {
+      margin: 0 0 4px;
+      font-size: 1.4rem;
+    }
+
+    .header-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--sky-soft);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(280px, 350px) 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 840px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wand-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #speakerBtn {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      border: 4px solid var(--cyan);
+      background: var(--panel-alt);
+      box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.25), inset 0 0 24px rgba(34, 211, 238, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: visible;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+    }
+
+    #speakerBtn:active {
+      transform: scale(0.96);
+    }
+
+    #speakerBtn.is-listening {
+      background: var(--panel-alt);
+      border-color: var(--sky);
+      box-shadow: 0 0 0 10px rgba(56, 189, 248, 0.42), inset 0 0 32px rgba(56, 189, 248, 0.24);
+    }
+
+    .wand-svg {
+      width: 146px;
+      height: 146px;
+      overflow: visible;
+    }
+
+    .spray-group {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.1s ease;
+      pointer-events: none;
+    }
+
+    #speakerBtn.is-listening .spray-group {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .spray-cone {
+      fill: rgba(56, 189, 248, 0.22);
+      stroke: rgba(125, 211, 252, 0.72);
+      stroke-width: 1.5;
+      animation: conePulse 0.3s ease-in-out infinite alternate;
+      animation-play-state: paused;
+    }
+
+    #speakerBtn.is-listening .spray-cone {
+      animation-play-state: running;
+    }
+
+    .spray-streak {
+      stroke-dasharray: 28 14;
+      animation: sprayFlow 0.28s linear infinite;
+      animation-play-state: paused;
+    }
+
+    #speakerBtn.is-listening .spray-streak {
+      animation-play-state: running;
+    }
+
+    .spray-droplet {
+      animation: dropletFly 0.38s ease-out infinite;
+      animation-play-state: paused;
+    }
+
+    #speakerBtn.is-listening .spray-droplet {
+      animation-play-state: running;
+    }
+
+    .listen-label {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #7dd3fc;
+    }
+
+    .transcript-box {
+      width: 100%;
+      min-height: 70px;
+      background: #050a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+    }
+
+    .tier-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .tier-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tier-btn {
+      border: 1px solid var(--border);
+      background: #091324;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .tier-btn.active {
+      border-color: var(--sky);
+      background: rgba(14, 165, 233, 0.18);
+    }
+
+    .tier-btn strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .tier-btn span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .quick-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: #091324;
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--sky);
+    }
+
+    .line-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    .line-items-table th,
+    .line-items-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .line-items-table th {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .line-items-table input {
+      padding: 6px 8px;
+      font-size: 0.86rem;
+    }
+
+    .mini-num {
+      width: 84px;
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #f87171;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #050a14;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .quote-summary {
+      background: #050a14;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .quote-lines {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .quote-total {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+
+    .savings-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    .invoice-preview {
+      margin-top: 14px;
+      background: #050a14;
+      border: 1px dashed #334155;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--green);
+      min-height: 20px;
+    }
+
+    @keyframes sprayFlow {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -42; }
+    }
+
+    @keyframes dropletFly {
+      0% { transform: translate(0, 0) scale(0.75); opacity: 1; }
+      100% { transform: translate(20px, -12px) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes conePulse {
+      0% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="card header-card">
+      <div>
+        <h1>Wash Pro Quote</h1>
+        <p>Balanced starter prices + automatic bundle discounts that beat high market rates without undercutting soft-wash margins. Speak jobs like "one car driveway, one story house soft washed, back patio, pool deck patio, and front porch."</p>
+      </div>
+      <span class="badge" id="voiceBadge">Voice Ready</span>
+    </header>
+
+    <div class="grid-main">
+      <section class="card wand-panel">
+        <button id="speakerBtn" type="button" aria-pressed="false" aria-label="Toggle pressure washing wand speaker">
+          <svg class="wand-svg" viewBox="0 0 165 150" aria-hidden="true">
+            <path
+              d="M24 94 C12 106, 15 129, 38 130 L63 130 C74 130, 77 117, 70 107"
+              fill="none"
+              stroke="#cbd5e1"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M31 92 L41 119 L54 115 L47 97 L52 94 L44 86 Z"
+              fill="#f97316"
+            />
+            <rect
+              x="38"
+              y="99"
+              width="6.5"
+              height="12"
+              rx="1.5"
+              transform="rotate(-18 41 105)"
+              fill="#090d16"
+            />
+            <path
+              d="M50 89 L56 103"
+              fill="none"
+              stroke="#e2e8f0"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <rect
+              x="23"
+              y="78"
+              width="23"
+              height="14"
+              rx="3"
+              transform="rotate(-31 34 85)"
+              fill="#1e293b"
+              stroke="#94a3b8"
+              stroke-width="2"
+            />
+            <line
+              x1="40"
+              y1="80"
+              x2="96"
+              y2="46"
+              stroke="#cbd5e1"
+              stroke-width="8"
+              stroke-linecap="round"
+            />
+            <rect
+              x="94"
+              y="38"
+              width="15"
+              height="15"
+              rx="2.5"
+              transform="rotate(-31 101 45)"
+              fill="#0ea5e9"
+              stroke="#ffffff"
+              stroke-width="2.5"
+            />
+            <g class="spray-group">
+              <polygon class="spray-cone" points="109,42 157,5 161,73" />
+              <line class="spray-streak" x1="109" y1="40" x2="150" y2="6" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" />
+              <line class="spray-streak" x1="110" y1="43" x2="158" y2="25" stroke="#7dd3fc" stroke-width="4.8" stroke-linecap="round" />
+              <line class="spray-streak" x1="110" y1="45" x2="158" y2="46" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" />
+              <line class="spray-streak" x1="109" y1="47" x2="153" y2="67" stroke="#0284c7" stroke-width="4.2" stroke-linecap="round" />
+              <circle class="spray-droplet" cx="135" cy="11" r="2.8" fill="#ffffff" />
+              <circle class="spray-droplet" cx="146" cy="18" r="2.6" fill="#7dd3fc" />
+              <circle class="spray-droplet" cx="150" cy="35" r="2.8" fill="#38bdf8" />
+              <circle class="spray-droplet" cx="145" cy="55" r="2.6" fill="#7dd3fc" />
+              <circle class="spray-droplet" cx="134" cy="65" r="2.5" fill="#e0f2fe" />
+            </g>
+          </svg>
+        </button>
+
+        <div id="listenLabel" class="listen-label">Tap to speak</div>
+        <div id="transcriptBox" class="transcript-box">Tap the wand and speak your job list (e.g., "one car driveway, one story house soft washed, back patio, pool deck patio, and front porch").</div>
+
+        <div class="btn-row">
+          <button id="parseNowBtn" class="btn-secondary" type="button">Build Quote From Text</button>
+          <button id="clearVoiceBtn" class="btn-secondary" type="button">Clear</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Tiers, Balanced Starter Prices &amp; Bundle Discounts</h2>
+
+        <div class="tier-row" id="tierGroup">
+          <button class="tier-btn active" type="button" data-tier="Essential" data-mult="1.00">
+            <strong>Essential (1.00x)</strong>
+            <span>Balanced starter &amp; bundle pricing</span>
+          </button>
+          <button class="tier-btn" type="button" data-tier="Bundle Deal" data-mult="0.90">
+            <strong>Bundle Deal (0.90x)</strong>
+            <span>Extra 10% tier cut on multi-item</span>
+          </button>
+          <button class="tier-btn" type="button" data-tier="Full Property" data-mult="1.15">
+            <strong>Full Property (1.15x)</strong>
+            <span>Includes extra stain/algae treatment</span>
+          </button>
+        </div>
+
+        <div class="quick-add-row">
+          <button class="chip-btn" type="button" data-preset="1-Car Driveway|240|99">+ 1-Car ($99)</button>
+          <button class="chip-btn" type="button" data-preset="1-Story House Soft Wash|1600|229">+ 1-Story Wash ($229)</button>
+          <button class="chip-btn" type="button" data-preset="2-Story House Soft Wash|2500|349">+ 2-Story Wash ($349)</button>
+          <button class="chip-btn" type="button" data-preset="Back Patio|350|99">+ Back Patio ($99)</button>
+          <button class="chip-btn" type="button" data-preset="Pool Deck Patio|600|149">+ Pool Deck ($149)</button>
+          <button class="chip-btn" type="button" data-preset="Front Porch|120|89">+ Front Porch ($89)</button>
+        </div>
+
+        <table class="line-items-table">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Sq Ft</th>
+              <th>Starter ($)</th>
+              <th>Tier Price</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="lineItemsBody"></tbody>
+        </table>
+
+        <div class="field-row">
+          <div>
+            <label for="customServiceInput">Custom Service</label>
+            <input id="customServiceInput" type="text" placeholder="e.g., Sidewalk or Fence" />
+          </div>
+          <div>
+            <label for="customSqftInput">Sq Ft</label>
+            <input id="customSqftInput" type="number" min="0" step="10" value="300" />
+          </div>
+          <div>
+            <label for="customStarterInput">Starter Price ($)</label>
+            <input id="customStarterInput" type="number" min="0" step="5" value="99" />
+          </div>
+          <div>
+            <label for="jobMinInput">Job Minimum ($)</label>
+            <input id="jobMinInput" type="number" min="0" step="5" value="95" />
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:0;margin-bottom:14px;">
+          <button id="addCustomItemBtn" class="btn-secondary" type="button">+ Add Custom Item</button>
+        </div>
+
+        <div class="quote-summary">
+          <div class="quote-lines">
+            <div id="subtotalNote">0 items · 0 total sq ft · Essential Subtotal: $0.00</div>
+            <div id="bundleNote">Bundle Discount: 0% (add 2+ items for 10%–20% off; $95 job min)</div>
+            <span class="savings-pill" id="savingsBadge">Total Savings vs. Starter Sum: $0.00</span>
+          </div>
+          <div class="quote-total" id="quoteTotal">$0.00</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 class="section-title">Send / Copy Invoice</h2>
+      <div class="field-row">
+        <div>
+          <label for="customerName">Customer Name</label>
+          <input id="customerName" type="text" placeholder="Customer name" />
+        </div>
+        <div>
+          <label for="customerContact">Email or Phone</label>
+          <input id="customerContact" type="text" placeholder="name@email.com or phone" />
+        </div>
+        <div>
+          <label for="invoiceNum">Invoice #</label>
+          <input id="invoiceNum" type="text" value="WPQ-1004" />
+        </div>
+      </div>
+
+      <div id="invoicePreview" class="invoice-preview"></div>
+
+      <div class="btn-row">
+        <button id="copyInvoiceBtn" class="btn-primary" type="button">Copy Invoice</button>
+        <button id="emailInvoiceBtn" class="btn-secondary" type="button">Open Email Draft</button>
+      </div>
+      <div id="toastMsg" class="toast" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <script>
+    const speakerBtn = document.getElementById('speakerBtn');
+    const listenLabel = document.getElementById('listenLabel');
+    const transcriptBox = document.getElementById('transcriptBox');
+    const parseNowBtn = document.getElementById('parseNowBtn');
+    const clearVoiceBtn = document.getElementById('clearVoiceBtn');
+    const voiceBadge = document.getElementById('voiceBadge');
+
+    const tierButtons = document.querySelectorAll('.tier-btn');
+    const lineItemsBody = document.getElementById('lineItemsBody');
+    const customServiceInput = document.getElementById('customServiceInput');
+    const customSqftInput = document.getElementById('customSqftInput');
+    const customStarterInput = document.getElementById('customStarterInput');
+    const jobMinInput = document.getElementById('jobMinInput');
+    const addCustomItemBtn = document.getElementById('addCustomItemBtn');
+
+    const subtotalNote = document.getElementById('subtotalNote');
+    const bundleNote = document.getElementById('bundleNote');
+    const savingsBadge = document.getElementById('savingsBadge');
+    const quoteTotal = document.getElementById('quoteTotal');
+
+    const customerName = document.getElementById('customerName');
+    const customerContact = document.getElementById('customerContact');
+    const invoiceNum = document.getElementById('invoiceNum');
+    const invoicePreview = document.getElementById('invoicePreview');
+    const copyInvoiceBtn = document.getElementById('copyInvoiceBtn');
+    const emailInvoiceBtn = document.getElementById('emailInvoiceBtn');
+    const toastMsg = document.getElementById('toastMsg');
+
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    let recognition = null;
+    let isListening = false;
+    let manualStop = false;
+    let finalTranscript = '';
+
+    let selectedTier = 'Essential';
+    let tierMultiplier = 1.0;
+    let lineItems = [];
+    let finalQuote = 0;
+
+    const WORD_NUMS = {
+      one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10
+    };
+
+    function getBundleDiscountRate(itemCount) {
+      if (itemCount >= 4) return 0.20;
+      if (itemCount === 3) return 0.15;
+      if (itemCount === 2) return 0.10;
+      return 0;
+    }
+
+    function addLineItem(service, sqft, starterPrice) {
+      const cleanSqft = Math.max(0, Number(sqft) || 0);
+      const cleanStarter = Math.max(0, Number(starterPrice) || 0);
+      lineItems.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        service: service.trim() || 'Wash Service',
+        sqft: cleanSqft,
+        starterPrice: cleanStarter
+      });
+      renderLineItems();
+    }
+
+    function extractNumberNearPhrase(phrase, fallback) {
+      const digitMatch = phrase.match(/(\d[\d,]*)\s*(?:sq\s*ft|square\s*feet|square\s*foot|sqft|sf|car)?/);
+      if (digitMatch) {
+        return Number(digitMatch[1].replace(/,/g, ''));
+      }
+      for (const [word, val] of Object.entries(WORD_NUMS)) {
+        const re = new RegExp(`\\b${word}\\b(?:\\s+(?:car|story|stories))?`, 'i');
+        if (re.test(phrase)) {
+          return val;
+        }
+      }
+      return fallback;
+    }
+
+    function parseSpeechIntoJobs(rawText) {
+      const clean = rawText.trim();
+      if (!clean) return;
+
+      const globalSqftMatch = clean.match(/(\d[\d,]*)\s*(?:sq\s*ft|square\s*feet|square\s*foot|sqft|sf)/i);
+      const globalSqft = globalSqftMatch ? Number(globalSqftMatch[1].replace(/,/g, '')) : null;
+
+      const segments = clean
+        .split(/\b(?:and|also|plus|,|\.|;)\b/i)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const built = [];
+      const seen = new Set();
+
+      segments.forEach((seg) => {
+        const lower = seg.toLowerCase();
+        const isTwoStory = /\b(?:two\s*story|2\s*story|two\s*stories|2\s*stories|second\s*story)\b/.test(lower);
+        const isOneStory = /\b(?:one\s*story|1\s*story|single\s*story|house\s*wash|soft\s*wash|softwashed)\b/.test(lower) && !isTwoStory;
+
+        if (isTwoStory && !seen.has('2-story')) {
+          seen.add('2-story');
+          const sqft = globalSqft || 2500;
+          const starter = sqft > 2500 ? Math.round(349 + (sqft - 2500) * 0.12) : 349;
+          built.push({ service: `2-Story House Soft Wash (${sqft} sq ft)`, sqft, starterPrice: starter });
+        } else if (isOneStory && !seen.has('1-story')) {
+          seen.add('1-story');
+          const sqft = globalSqft || 1600;
+          const starter = sqft > 1600 ? Math.round(229 + (sqft - 1600) * 0.10) : 229;
+          built.push({ service: `1-Story House Soft Wash (${sqft} sq ft)`, sqft, starterPrice: starter });
+        }
+
+        if (/\b(?:driveway|drive\s*way)\b/.test(lower) && !seen.has('driveway')) {
+          seen.add('driveway');
+          const cars = extractNumberNearPhrase(lower, 1);
+          const sqft = cars >= 3 ? 650 : cars === 2 ? 450 : 240;
+          const starter = cars >= 3 ? 189 : cars === 2 ? 149 : 99;
+          built.push({ service: `${cars}-Car Driveway (${sqft} sq ft)`, sqft, starterPrice: starter });
+        }
+
+        if (/\b(?:pool\s*deck|pool\s*patio)\b/.test(lower) && !seen.has('pool-deck')) {
+          seen.add('pool-deck');
+          const sqft = extractNumberNearPhrase(lower, 600);
+          built.push({ service: `Pool Deck Patio (${sqft} sq ft)`, sqft, starterPrice: 149 });
+        }
+
+        if (/\b(?:back\s*patio|rear\s*patio|patio)\b/.test(lower) && !/\bpool\s*deck\b/.test(lower)) {
+          const label = /\bback\s*patio\b/.test(lower) ? 'Back Patio' : 'Patio Wash';
+          if (!seen.has(label)) {
+            seen.add(label);
+            const sqft = extractNumberNearPhrase(lower, 350);
+            built.push({ service: `${label} (${sqft} sq ft)`, sqft, starterPrice: 99 });
+          }
+        }
+
+        if (/\b(?:front\s*porch|porch)\b/.test(lower) && !seen.has('porch')) {
+          seen.add('porch');
+          const sqft = extractNumberNearPhrase(lower, 120);
+          built.push({ service: `Front Porch (${sqft} sq ft)`, sqft, starterPrice: 89 });
+        }
+      });
+
+      if (built.length > 0) {
+        lineItems = built.map((item, idx) => ({
+          id: `${Date.now()}-${idx}`,
+          ...item
+        }));
+        renderLineItems();
+      }
+    }
+
+    function renderLineItems() {
+      lineItemsBody.innerHTML = '';
+
+      lineItems.forEach((item) => {
+        const tierPrice = item.starterPrice * tierMultiplier;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input type="text" value="${item.service.replace(/"/g, '&quot;')}" data-id="${item.id}" data-field="service" /></td>
+          <td><input class="mini-num" type="number" min="0" step="10" value="${item.sqft}" data-id="${item.id}" data-field="sqft" /></td>
+          <td><input class="mini-num" type="number" min="0" step="5" value="${item.starterPrice}" data-id="${item.id}" data-field="starterPrice" /></td>
+          <td><strong>$${tierPrice.toFixed(2)}</strong></td>
+          <td><button class="remove-btn" type="button" data-remove="${item.id}">Remove</button></td>
+        `;
+        lineItemsBody.appendChild(tr);
+      });
+
+      lineItemsBody.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const id = e.target.dataset.id;
+          const field = e.target.dataset.field;
+          const target = lineItems.find((row) => row.id === id);
+          if (!target) return;
+          if (field === 'service') {
+            target.service = e.target.value;
+          } else if (field === 'sqft') {
+            target.sqft = Math.max(0, Number(e.target.value) || 0);
+          } else if (field === 'starterPrice') {
+            target.starterPrice = Math.max(0, Number(e.target.value) || 0);
+          }
+          updateQuoteAndInvoice();
+        });
+      });
+
+      lineItemsBody.querySelectorAll('[data-remove]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.dataset.remove;
+          lineItems = lineItems.filter((row) => row.id !== id);
+          renderLineItems();
+        });
+      });
+
+      updateQuoteAndInvoice();
+    }
+
+    function updateQuoteAndInvoice() {
+      const jobMin = Math.max(0, Number(jobMinInput.value) || 0);
+      let totalSqft = 0;
+      let baseSum = 0;
+      let tierSubtotal = 0;
+      const lines = [];
+
+      lineItems.forEach((item) => {
+        const lineTier = item.starterPrice * tierMultiplier;
+        totalSqft += item.sqft;
+        baseSum += item.starterPrice;
+        tierSubtotal += lineTier;
+        lines.push(`- ${item.service} (${item.sqft} sq ft): $${lineTier.toFixed(2)}`);
+      });
+
+      const bundleRate = getBundleDiscountRate(lineItems.length);
+      const bundleDiscountAmount = tierSubtotal * bundleRate;
+      const discountedSubtotal = tierSubtotal - bundleDiscountAmount;
+      finalQuote = lineItems.length > 0 ? Math.max(jobMin, discountedSubtotal) : 0;
+      const totalSaved = Math.max(0, baseSum - finalQuote);
+
+      subtotalNote.textContent = `${lineItems.length} item${lineItems.length === 1 ? '' : 's'} · ${totalSqft} total sq ft · ${selectedTier} Subtotal: $${tierSubtotal.toFixed(2)}`;
+      bundleNote.textContent = bundleRate > 0
+        ? `Bundle Discount Applied: ${Math.round(bundleRate * 100)}% off ($${bundleDiscountAmount.toFixed(2)})`
+        : `Bundle Discount: 0% (add 2+ items for 10%–20% off; $${jobMin.toFixed(0)} job min)`;
+      savingsBadge.textContent = `Total Savings vs. Starter Sum: $${totalSaved.toFixed(2)}`;
+      quoteTotal.textContent = `$${finalQuote.toFixed(2)}`;
+
+      const client = customerName.value.trim() || 'Customer';
+      const contact = customerContact.value.trim() || 'Not provided';
+      const inv = invoiceNum.value.trim() || 'WPQ-1004';
+
+      invoicePreview.textContent =
+`WASH PRO QUOTE — INVOICE ${inv}
+Customer: ${client} (${contact})
+Tier: ${selectedTier} (${tierMultiplier.toFixed(2)}x) | Bundle Discount: ${Math.round(bundleRate * 100)}%
+${lines.length ? lines.join('\n') : '- No services added yet'}
+Total Quote: $${finalQuote.toFixed(2)}`;
+    }
+
+    function setListening(active) {
+      isListening = active;
+      speakerBtn.setAttribute('aria-pressed', String(active));
+      speakerBtn.classList.toggle('is-listening', active);
+      listenLabel.textContent = active ? 'Listening...' : 'Tap to speak';
+    }
+
+    if (SpeechRecognitionAPI) {
+      recognition = new SpeechRecognitionAPI();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += `${piece} `;
+          } else {
+            interim += piece;
+          }
+        }
+        const combined = (finalTranscript + interim).trim();
+        transcriptBox.textContent = combined || 'Listening...';
+        parseSpeechIntoJobs(combined);
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed') {
+          manualStop = true;
+          setListening(false);
+          transcriptBox.textContent = 'Microphone access blocked. Use quick chips, type/paste text and click "Build Quote From Text", or allow mic access.';
+        }
+      };
+
+      recognition.onend = () => {
+        if (isListening && !manualStop) {
+          try {
+            recognition.start();
+          } catch {
+            setListening(false);
+          }
+        } else {
+          setListening(false);
+        }
+      };
+    } else {
+      voiceBadge.textContent = 'Text + Tap Spray';
+    }
+
+    speakerBtn.addEventListener('click', () => {
+      if (!isListening) {
+        manualStop = false;
+        setListening(true);
+        if (recognition) {
+          try {
+            recognition.start();
+          } catch {}
+        }
+      } else {
+        manualStop = true;
+        setListening(false);
+        if (recognition) {
+          try {
+            recognition.stop();
+          } catch {}
+        }
+        parseSpeechIntoJobs(transcriptBox.textContent);
+      }
+    });
+
+    parseNowBtn.addEventListener('click', () => {
+      parseSpeechIntoJobs(transcriptBox.textContent);
+    });
+
+    clearVoiceBtn.addEventListener('click', () => {
+      finalTranscript = '';
+      transcriptBox.textContent = '';
+    });
+
+    tierButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedTier = btn.dataset.tier;
+        tierMultiplier = Number(btn.dataset.mult) || 1.0;
+        tierButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        renderLineItems();
+      });
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [label, sqft, starter] = btn.dataset.preset.split('|');
+        addLineItem(label, sqft, starter);
+      });
+    });
+
+    addCustomItemBtn.addEventListener('click', () => {
+      const name = customServiceInput.value.trim() || 'Additional Wash';
+      const sqft = Number(customSqftInput.value) || 0;
+      const starter = Number(customStarterInput.value) || 0;
+      addLineItem(name, sqft, starter);
+      customServiceInput.value = '';
+    });
+
+    [jobMinInput, customerName, customerContact, invoiceNum].forEach((el) => {
+      el.addEventListener('input', updateQuoteAndInvoice);
+    });
+
+    copyInvoiceBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(invoicePreview.textContent);
+        toastMsg.textContent = 'Invoice copied to clipboard.';
+      } catch {
+        toastMsg.textContent = 'Copy the invoice text above.';
+      }
+    });
+
+    emailInvoiceBtn.addEventListener('click', () => {
+      const subject = encodeURIComponent(`Wash Pro Quote Invoice ${invoiceNum.value.trim() || 'WPQ-1004'}`);
+      const body = encodeURIComponent(invoicePreview.textContent);
+      const to = encodeURIComponent(customerContact.value.includes('@') ? customerContact.value.trim() : '');
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+      toastMsg.textContent = 'Opened email draft.';
+    });
+
+    renderLineItems();
+  </script>
+</body>
+</html>
