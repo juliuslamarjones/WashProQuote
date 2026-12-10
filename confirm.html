@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wash Pro Quote — Job Confirmation & Dispatch</title>
+  <style>
+    :root {
+      --bg: #0b1017;
+      --panel: #131c28;
+      --panel-2: #192536;
+      --border: #263850;
+      --text: #f3f7fc;
+      --muted: #9cb0c9;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #090d13 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px 14px 48px;
+    }
+
+    .app { max-width: 680px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.4rem; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .badge {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge.confirmed {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .line-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .line-item:last-child { border-bottom: none; }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px solid var(--border);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .total-price { color: #86efac; font-size: 1.6rem; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 85px; resize: vertical; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: transform 0.06s ease;
+    }
+
+    .btn:active { transform: scale(0.99); }
+
+    .btn-accept {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #051109;
+    }
+
+    .btn-broadcast {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #04101a;
+    }
+
+    .btn-sms {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+    }
+
+    .info-box {
+      background: var(--panel-2);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+    }
+
+    .info-box strong { color: var(--accent); display: block; margin-bottom: 2px; }
+
+    .powered-by {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .powered-by a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="headerBrandTitle">Wash Pro Quote</h1>
+        <p id="headerSubtitle">Official Service Estimate</p>
+      </div>
+      <span class="badge" id="statusBadge">Pending Approval</span>
+    </header>
+
+    <!-- Quote Breakdown (Visible in both modes) -->
+    <section class="card">
+      <h2 class="card-title" id="quoteIdDisplay">Estimate Details</h2>
+      <div id="servicesList"></div>
+      <div class="total-row">
+        <span>Total Estimate</span>
+        <span class="total-price" id="displayTotal">$0.00</span>
+      </div>
+    </section>
+
+    <!-- MODE 1: CUSTOMER ACCEPTANCE VIEW -->
+    <section class="card" id="customerAcceptSection">
+      <h2 class="card-title">Approve &amp; Lock In Your Wash</h2>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-top: 0;">
+        Enter your service address and any gate codes or special instructions below to confirm.
+      </p>
+
+      <label for="custAddressInput">Service Address *</label>
+      <input id="custAddressInput" type="text" placeholder="1234 Oak St, Humble, TX" required />
+
+      <label for="custPhoneInput">Your Mobile Number (Optional — for live arrival text)</label>
+      <input id="custPhoneInput" type="tel" placeholder="(281) 555-0199" />
+
+      <label for="custNotesInput">Special Instructions / Gate Code (Optional)</label>
+      <textarea id="custNotesInput" placeholder="e.g., Side gate is unlocked, key under mat, watch out for dog..."></textarea>
+
+      <button type="button" class="btn btn-accept" id="acceptQuoteBtn">
+        Accept Quote &amp; Send Confirmation
+      </button>
+    </section>
+
+    <!-- MODE 2: OPERATOR MORNING DISPATCH VIEW -->
+    <section class="card hidden" id="operatorDispatchSection">
+      <h2 class="card-title">Job Confirmed — Ready to Roll</h2>
+
+      <div class="info-box">
+        <strong>Destination Address (Pre-filled):</strong>
+        <span id="confirmedAddressText">—</span>
+      </div>
+
+      <div class="info-box" id="confirmedNotesBox">
+        <strong>Customer Instructions:</strong>
+        <span id="confirmedNotesText">None provided</span>
+      </div>
+
+      <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 14px;">
+        Step 1 launches your live GPS broadcast with the address loaded. Step 2 texts the live map link straight to the customer.
+      </p>
+
+      <a id="startBroadcastBtn" href="#" target="_blank" class="btn btn-broadcast">
+        1. Start SeeMyDriver Broadcast
+      </a>
+
+      <a id="textCustomerBtn" href="#" class="btn btn-sms">
+        2. Text Live Tracker Link to Customer
+      </a>
+    </section>
+
+    <!-- ORGANIC MARKETING FOOTER ($39 Standard vs $79 White-Label) -->
+    <footer class="powered-by" id="organicBrandingFooter">
+      Live arrival tracking powered by <a href="https://seemydriver.com" target="_blank">SeeMyDriver.com</a>
+    </footer>
+  </main>
+
+  <script>
+    // Replace with your actual operator cell number so customer confirmations text straight to you
+    const OPERATOR_PHONE = "12815550100"; 
+    // Your live SeeMyDriver broadcast & customer tracker endpoints
+    const DRIVER_BROADCAST_URL = "https://seemydriver.com/driver-broadcast.html";
+    const CUSTOMER_TRACK_URL = "https://seemydriver.com/customer-track.html";
+
+    function decodePayload(encoded) {
+      try {
+        const binary = atob(encoded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function encodePayload(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const rawQ = params.get("q");
+    let quoteData = rawQ ? decodePayload(rawQ) : null;
+
+    if (!quoteData) {
+      try {
+        quoteData = JSON.parse(sessionStorage.getItem("washProQuotePayload"));
+      } catch (_) {}
+    }
+
+    // Fallback demo state if opened directly without parameters
+    if (!quoteData) {
+      quoteData = {
+        quoteId: "WPQ-DEMO",
+        services: [{ name: "1-Car Driveway Wash", price: 85 }],
+        adjustment: 0,
+        total: 85,
+        brandingTier: "standard_39",
+        customBrandName: "",
+        address: "",
+        customerPhone: "",
+        notes: "",
+        status: "pending"
+      };
+    }
+
+    // 1. Apply Branding Tier ($39 Standard Organic Marketing vs $79 White-Label)
+    const footerEl = document.getElementById("organicBrandingFooter");
+    const headerTitleEl = document.getElementById("headerBrandTitle");
+    if (quoteData.brandingTier === "whitelabel_79") {
+      footerEl.classList.add("hidden");
+      if (quoteData.customBrandName) {
+        headerTitleEl.textContent = quoteData.customBrandName;
+      }
+    } else {
+      footerEl.classList.remove("hidden");
+    }
+
+    // 2. Render Quote Items & Total
+    document.getElementById("quoteIdDisplay").textContent = `Estimate #${quoteData.quoteId}`;
+    const servicesListEl = document.getElementById("servicesList");
+    servicesListEl.innerHTML = "";
+
+    (quoteData.services || []).forEach(item => {
+      const row = document.createElement("div");
+      row.className = "line-item";
+      row.innerHTML = `<span>${item.name}</span><strong>$${Number(item.price).toFixed(2)}</strong>`;
+      servicesListEl.appendChild(row);
+    });
+
+    if (quoteData.adjustment && Number(quoteData.adjustment) !== 0) {
+      const adjRow = document.createElement("div");
+      adjRow.className = "line-item";
+      adjRow.innerHTML = `<span>Custom Adjustment</span><strong>$${Number(quoteData.adjustment).toFixed(2)}</strong>`;
+      servicesListEl.appendChild(adjRow);
+    }
+
+    document.getElementById("displayTotal").textContent = Number(quoteData.total || 0).toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD"
+    });
+
+    // 3. Pre-fill inputs if already present
+    if (quoteData.address) document.getElementById("custAddressInput").value = quoteData.address;
+    if (quoteData.customerPhone) document.getElementById("custPhoneInput").value = quoteData.customerPhone;
+    if (quoteData.notes) document.getElementById("custNotesInput").value = quoteData.notes;
+
+    // 4. Switch between Customer Acceptance View vs. Operator Morning Dispatch View
+    function showOperatorDispatchMode(data) {
+      document.getElementById("customerAcceptSection").classList.add("hidden");
+      document.getElementById("operatorDispatchSection").classList.remove("hidden");
+
+      const badge = document.getElementById("statusBadge");
+      badge.textContent = "CONFIRMED";
+      badge.classList.add("confirmed");
+      document.getElementById("headerSubtitle").textContent = "Confirmed Work Order & Live Dispatch";
+
+      document.getElementById("confirmedAddressText").textContent = data.address || "No address entered";
+      document.getElementById("confirmedNotesText").textContent = data.notes || "None provided";
+
+      // Build Step 1: One-tap Broadcast URL with pre-filled destination & quote ID
+      const broadcastParams = new URLSearchParams({
+        jobId: data.quoteId,
+        dest: data.address || "",
+        notes: data.notes || "",
+        whitelabel: data.brandingTier === "whitelabel_79" ? "1" : "0",
+        brand: data.customBrandName || ""
+      });
+      document.getElementById("startBroadcastBtn").href = `${DRIVER_BROADCAST_URL}?${broadcastParams.toString()}`;
+
+      // Build Step 2: SMS link to text the live tracker URL to the customer
+      const trackParams = new URLSearchParams({
+        jobId: data.quoteId,
+        whitelabel: data.brandingTier === "whitelabel_79" ? "1" : "0",
+        brand: data.customBrandName || ""
+      });
+      const liveCustomerLink = `${CUSTOMER_TRACK_URL}?${trackParams.toString()}`;
+      const brandLabel = (data.brandingTier === "whitelabel_79" && data.customBrandName)
+        ? data.customBrandName
+        : "SeeMyDriver";
+
+      const smsBody = `Hey! Your pressure washing crew is on the way to ${data.address}. Watch our live arrival here (${brandLabel}): ${liveCustomerLink}`;
+      const cleanPhone = (data.customerPhone || "").replace(/[^\d+]/g, "");
+      document.getElementById("textCustomerBtn").href = `sms:${cleanPhone}?body=${encodeURIComponent(smsBody)}`;
+    }
+
+    if (quoteData.status === "confirmed") {
+      showOperatorDispatchMode(quoteData);
+    }
+
+    // 5. Handle Customer Clicking "Accept Quote"
+    document.getElementById("acceptQuoteBtn").addEventListener("click", () => {
+      const address = document.getElementById("custAddressInput").value.trim();
+      if (!address) {
+        alert("Please enter your service address so we know where to wash!");
+        document.getElementById("custAddressInput").focus();
+        return;
+      }
+
+      const confirmedPayload = {
+        ...quoteData,
+        address,
+        customerPhone: document.getElementById("custPhoneInput").value.trim(),
+        notes: document.getElementById("custNotesInput").value.trim(),
+        status: "confirmed",
+        confirmedAt: new Date().toISOString()
+      };
+
+      const encodedConfirmed = encodePayload(confirmedPayload);
+      const baseUrl = window.location.origin + window.location.pathname;
+      const operatorMagicLink = `${baseUrl}?q=${encodeURIComponent(encodedConfirmed)}`;
+
+      // Update current screen to confirmed state
+      window.history.replaceState({}, "", operatorMagicLink);
+      showOperatorDispatchMode(confirmedPayload);
+
+      // Pop open SMS to text the confirmed magic link straight back to your phone
+      const confirmSms = `QUOTE ACCEPTED ($${confirmedPayload.total})!\nAddress: ${confirmedPayload.address}\nNotes: ${confirmedPayload.notes || "None"}\n\nTap here tomorrow morning to broadcast & dispatch:\n${operatorMagicLink}`;
+      window.location.href = `sms:${OPERATOR_PHONE}?body=${encodeURIComponent(confirmSms)}`;
+    });
+  </script>
+</body>
+</html>
