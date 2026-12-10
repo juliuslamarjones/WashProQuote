@@ -1,4 +1,9 @@
 .vercel
 
 .vercel/
+<<<<<<< HEAD
 .env*
+=======
+
+index.backup.*.html
+>>>>>>> aa02922 (Keep clean Wash Pro Quote build with Stop Mic, sky map, and daily backup)
