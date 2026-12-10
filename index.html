@@ -296,6 +296,100 @@
       color: #86efac;
     }
 
+    .tier-heading {
+      font-size: 0.96rem;
+      font-weight: 850;
+      margin: 0 0 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tier-btn {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 3px;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tier-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+    }
+
+    .tier-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .tier-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .quick-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-pill:hover {
+      border-color: var(--accent);
+      color: #bae6fd;
+    }
+
+    .bundle-box {
+      margin-top: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bundle-badge {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
     .empty-state {
       color: var(--muted);
       font-size: 0.92rem;
@@ -570,11 +664,43 @@
       ></textarea>
 
       <div class="controls">
-        <button type="button" class="estimate-btn" id="estimateBtn">Estimate From Speech</button>
+        <button type="button" class="estimate-btn" id="estimateBtn">Estimate From Text</button>
         <button type="button" class="mic-btn" id="micBtn">Start Mic</button>
       </div>
 
       <div class="feedback" id="feedback"></div>
+    </section>
+
+    <section class="card">
+      <div class="tier-heading">Tiers, Starter Prices &amp; Bundle Discounts</div>
+      <div class="tier-grid">
+        <button type="button" class="tier-btn active" data-mult="1">
+          <span class="tier-name">Essential (1.00x)</span>
+          <span class="tier-sub">Balanced starter &amp; sq ft pricing</span>
+        </button>
+        <button type="button" class="tier-btn" data-mult="0.9">
+          <span class="tier-name">Bundle Deal (0.90x)</span>
+          <span class="tier-sub">10% tier cut + multi-item bundle</span>
+        </button>
+        <button type="button" class="tier-btn" data-mult="1.15">
+          <span class="tier-name">Full Property (1.15x)</span>
+          <span class="tier-sub">Extra stain/algae treatment</span>
+        </button>
+      </div>
+
+      <div class="quick-pills">
+        <button type="button" class="quick-pill" data-add="one car driveway">+ 1-Car ($95)</button>
+        <button type="button" class="quick-pill" data-add="one story house soft washed">+ 1-Story Wash</button>
+        <button type="button" class="quick-pill" data-add="two story house soft washed">+ 2-Story Wash</button>
+        <button type="button" class="quick-pill" data-add="back patio">+ Patio ($110)</button>
+        <button type="button" class="quick-pill" data-add="pool deck">+ Pool Deck ($145)</button>
+        <button type="button" class="quick-pill" data-add="fence">+ Fence ($155)</button>
+      </div>
+
+      <div class="bundle-box">
+        <span id="bundleSummary">Bundle Discount: 0% (add 2+ items for 10%–20% bundle savings)</span>
+        <span class="bundle-badge" id="bundleSavingsBadge">Saved: $0</span>
+      </div>
     </section>
 
     <section class="card">
@@ -647,6 +773,7 @@
   <script>
     let items = [];
     let adj = 0;
+    let tierMult = 1;
     let listening = false;
     let finalBuf = "";
 
@@ -662,6 +789,9 @@
     const smsOut = document.getElementById("smsOut");
     const adjButtons = Array.from(document.querySelectorAll(".adj-btn[data-adj]"));
     const clearAdjBtn = document.getElementById("clearAdjBtn");
+    const tierButtons = Array.from(document.querySelectorAll(".tier-btn[data-mult]"));
+    const bundleSummary = document.getElementById("bundleSummary");
+    const bundleSavingsBadge = document.getElementById("bundleSavingsBadge");
 
     function keepScopeVisible() {
       scopeBox.scrollLeft = 0;
@@ -676,6 +806,12 @@
       micLabel.textContent = isLive ? "Listening — speak normally" : "Tap wand to speak";
     }
 
+    function syncTierButtons() {
+      tierButtons.forEach((b) => {
+        b.classList.toggle("active", Math.abs(Number(b.dataset.mult) - tierMult) < 0.001);
+      });
+    }
+
     function syncAdjButtons() {
       adjButtons.forEach((b) => {
         b.classList.toggle("active", adj !== 0 && Number(b.dataset.adj) === adj);
@@ -688,9 +824,28 @@
       feedback.className = kind ? `feedback ${kind}` : "feedback";
     }
 
+    function getBundleDiscountRate(count) {
+      if (count >= 4) return 0.20;
+      if (count === 3) return 0.15;
+      if (count === 2) return 0.10;
+      return 0;
+    }
+
+    function getQuoteTotals() {
+      const baseSum = items.reduce((s, it) => s + it.price, 0);
+      const tieredSubtotal = Math.round(baseSum * tierMult);
+      const bundleRate = getBundleDiscountRate(items.length);
+      const bundleDiscountAmt = Math.round(tieredSubtotal * bundleRate);
+      const afterBundle = Math.max(0, tieredSubtotal - bundleDiscountAmt);
+      const finalTotal = Math.max(0, afterBundle + adj);
+      const totalSaved = Math.max(0, baseSum - finalTotal);
+      return { baseSum, tieredSubtotal, bundleRate, bundleDiscountAmt, finalTotal, totalSaved };
+    }
+
     function normalizePhrase(raw) {
       return raw
         .toLowerCase()
+        .replace(/\$(\d[\d,]*)\s*(?:sq\s*ft|sqft|square\s*feet|ft|feet)\b/g, "$1 sq ft")
         .replace(/(\d),(\d{3})\b/g, "$1$2")
         .replace(/[-–—]/g, " ")
         .replace(/\b(soft\s*wash(?:ed|ing)?|house\s*wash)\b/g, " soft_wash ")
@@ -718,7 +873,7 @@
 
     function extractAllSqftMentions(text) {
       const mentions = [];
-      const re = /(\d+)\s*(?:sq\s*ft|sqft|square\s*feet|pies\s*cuadrados|pies)/g;
+      const re = /(\d+)\s*(?:sq\s*ft|sqft|square\s*feet|pies\s*cuadrados|pies|ft|feet)/g;
       let m;
       while ((m = re.exec(text)) !== null) {
         const val = Number(m[1]);
@@ -737,7 +892,7 @@
         let bestDist = Infinity;
         for (const item of mentions) {
           const dist = Math.abs(item.index - pos);
-          if (dist < bestDist && dist <= 55) {
+          if (dist < bestDist && dist <= 65) {
             bestDist = dist;
             best = item.value;
           }
@@ -954,26 +1109,38 @@
     }
 
     function renderQuote() {
+      syncTierButtons();
       syncAdjButtons();
+
       if (!items.length) {
         quoteItems.innerHTML = `<div class="empty-state">Speak or describe the job to build a quote.</div>`;
         totalAmt.textContent = "—";
+        bundleSummary.textContent = "Bundle Discount: 0% (add 2+ items for 10%–20% bundle savings)";
+        bundleSavingsBadge.textContent = "Saved: $0";
         return;
       }
 
-      quoteItems.innerHTML = items.map((it, idx) => `
-        <div class="line-item">
-          <div class="line-title">
-            ${it.name}
-            <span class="line-sub">${it.note}</span>
-          </div>
-          <div class="line-price">$${it.price}</div>
-          <button type="button" class="rm-btn" data-idx="${idx}">Remove</button>
-        </div>
-      `).join("");
+      const { bundleRate, bundleDiscountAmt, finalTotal, totalSaved } = getQuoteTotals();
+      const pctLabel = Math.round(bundleRate * 100);
+      bundleSummary.textContent = pctLabel > 0
+        ? `Bundle Discount: ${pctLabel}% off (${items.length} items) = -$${bundleDiscountAmt}`
+        : `Bundle Discount: 0% (${items.length} item — add 2+ for 10%–20% off)`;
+      bundleSavingsBadge.textContent = `Saved: $${totalSaved}`;
 
-      const raw = items.reduce((s, it) => s + it.price, 0);
-      const finalTotal = Math.max(0, raw + adj);
+      quoteItems.innerHTML = items.map((it, idx) => {
+        const displayItemPrice = Math.round(it.price * tierMult);
+        return `
+          <div class="line-item">
+            <div class="line-title">
+              ${it.name}
+              <span class="line-sub">${it.note} (Starter $${it.price})</span>
+            </div>
+            <div class="line-price">$${displayItemPrice}</div>
+            <button type="button" class="rm-btn" data-idx="${idx}">Remove</button>
+          </div>
+        `;
+      }).join("");
+
       totalAmt.textContent = `$${finalTotal}`;
     }
 
@@ -1005,6 +1172,25 @@
     }
 
     estimateBtn.addEventListener("click", runEstimate);
+
+    tierButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tierMult = Number(btn.dataset.mult);
+        renderQuote();
+      });
+    });
+
+    document.querySelectorAll(".quick-pill[data-add]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const addPhrase = pill.dataset.add;
+        scopeBox.value = scopeBox.value.trim()
+          ? `${scopeBox.value.trim()}, ${addPhrase}`
+          : addPhrase;
+        finalBuf = scopeBox.value;
+        keepScopeVisible();
+        runEstimate();
+      });
+    });
 
     scopeBox.addEventListener("input", () => {
       finalBuf = scopeBox.value;
@@ -1046,6 +1232,7 @@
     document.getElementById("resetBtn").addEventListener("click", () => {
       items = [];
       adj = 0;
+      tierMult = 1;
       finalBuf = "";
       scopeBox.value = "";
       shareCard.classList.remove("show");
@@ -1390,8 +1577,8 @@
         syncMicVisualState(false);
         setFeedback(
           event.error === "not-allowed"
-            ? "Microphone permission blocked—type in the box or tap Estimate From Speech."
-            : "Mic paused—type in the box and tap Estimate From Speech.",
+            ? "Microphone permission blocked—type in the box or tap Estimate From Text."
+            : "Mic paused—type in the box and tap Estimate From Text.",
           "warn"
         );
       };
@@ -1403,13 +1590,13 @@
         }
       };
     } else {
-      micLabel.textContent = "Type below & tap Estimate From Speech";
+      micLabel.textContent = "Type below & tap Estimate From Text";
     }
 
     function toggleMic() {
       if (!recognition) {
         scopeBox.focus();
-        setFeedback("Type a job description and tap Estimate From Speech.");
+        setFeedback("Type a job description and tap Estimate From Text.");
         return;
       }
       if (listening) {
@@ -1434,11 +1621,11 @@
         setFeedback("Estimate a job first before sending a quote.", "warn");
         return;
       }
-      const raw = items.reduce((s, it) => s + it.price, 0);
-      const finalTotal = Math.max(0, raw + adj);
+      const { finalTotal } = getQuoteTotals();
       const payload = {
         id: "Q-" + Math.floor(1000 + Math.random() * 9000),
         items,
+        multiplier: tierMult,
         adjustment: adj,
         total: finalTotal
       };
