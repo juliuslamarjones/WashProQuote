@@ -57,46 +57,78 @@
     }
 
     .head {
+      position: relative;
+      overflow: hidden;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: 12px;
-      padding: 4px 2px;
+      padding: 18px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      background:
+        radial-gradient(circle at 76% 68%, rgba(251, 191, 36, 0.42) 0%, rgba(249, 115, 22, 0.26) 24%, rgba(14, 165, 233, 0.14) 52%, rgba(7, 17, 34, 0.92) 100%),
+        linear-gradient(125deg, #09182e 0%, #16325c 38%, #7c2d12 76%, #ea580c 100%);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .sunset-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .head-content {
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 2px 12px rgba(4, 10, 22, 0.75);
     }
 
     .head h1 {
       margin: 0;
-      font-size: 1.48rem;
-      font-weight: 850;
-      letter-spacing: -0.025em;
+      font-size: clamp(1.75rem, 6.2vw, 2.55rem);
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: #ffffff;
       overflow-wrap: anywhere;
     }
 
     .head p {
-      margin: 4px 0 0;
+      margin: 6px 0 0;
       font-size: 0.86rem;
-      color: var(--muted);
+      color: #e0f2fe;
       line-height: 1.35;
       overflow-wrap: anywhere;
     }
 
     .reset-btn {
-      background: var(--amber-bg);
-      border: 1px solid rgba(245, 158, 11, 0.55);
-      color: #fcd34d;
+      position: relative;
+      z-index: 1;
+      background: rgba(9, 16, 30, 0.72);
+      border: 1px solid rgba(253, 224, 71, 0.65);
+      color: #fef08a;
       border-radius: 10px;
       padding: 9px 13px;
       font-size: 0.84rem;
       font-weight: 750;
       cursor: pointer;
       white-space: nowrap;
+      backdrop-filter: blur(6px);
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .reset-btn:hover {
-      background: #33250e;
+      background: rgba(51, 37, 14, 0.9);
       border-color: var(--amber);
-      color: #fef3c7;
+      color: #fef9c3;
     }
 
     .reset-btn:active {
@@ -294,6 +326,22 @@
 
     .feedback.ok {
       color: #86efac;
+    }
+
+    .chem-tip {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      display: none;
+    }
+
+    .chem-tip.show {
+      display: block;
     }
 
     .tier-heading {
@@ -614,7 +662,41 @@
 <body>
   <main class="shell">
     <header class="head">
-      <div>
+      <svg class="sunset-svg" viewBox="0 0 560 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sunsetSky" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#071326" />
+            <stop offset="36%" stop-color="#0f2b54" />
+            <stop offset="72%" stop-color="#9a3412" />
+            <stop offset="100%" stop-color="#f97316" />
+          </linearGradient>
+          <radialGradient id="sunsetGlow" cx="76%" cy="68%" r="45%">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+            <stop offset="35%" stop-color="#fb923c" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="whiteStreak" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.05" />
+            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="blueStreak" x1="0%" y1="80%" x2="100%" y2="20%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.1" />
+            <stop offset="55%" stop-color="#7dd3fc" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <rect width="560" height="150" fill="url(#sunsetSky)" />
+        <rect width="560" height="150" fill="url(#sunsetGlow)" />
+        <circle cx="425" cy="96" r="28" fill="#fde047" opacity="0.92" />
+        <circle cx="425" cy="96" r="44" fill="#f59e0b" opacity="0.28" />
+        <path d="M-20 128 Q170 72 440 24" fill="none" stroke="url(#whiteStreak)" stroke-width="5" stroke-linecap="round" />
+        <path d="M25 142 Q235 84 520 38" fill="none" stroke="url(#blueStreak)" stroke-width="4" stroke-linecap="round" />
+        <path d="M90 112 Q285 68 565 18" fill="none" stroke="url(#whiteStreak)" stroke-width="3" stroke-linecap="round" />
+        <path d="M150 138 Q350 96 575 62" fill="none" stroke="url(#blueStreak)" stroke-width="3.5" stroke-linecap="round" />
+        <rect x="0" y="114" width="560" height="36" fill="rgba(4, 10, 22, 0.36)" />
+      </svg>
+      <div class="head-content">
         <h1>Wash Pro Quote</h1>
         <p>Speak or type buildings, homes, driveways, fences, &amp; sq ft</p>
       </div>
@@ -660,7 +742,7 @@
       <textarea
         id="scopeBox"
         class="scope-box"
-        placeholder='Example: "Two-story home 25,000 square feet soft washed, 1,200 sq ft driveway, and 600 sq ft fence"'
+        placeholder='Example: "Two-story home 25,000 square feet soft washed, 5,000 sq ft driveway, and 600 sq ft fence"'
       ></textarea>
 
       <div class="controls">
@@ -669,6 +751,7 @@
       </div>
 
       <div class="feedback" id="feedback"></div>
+      <div class="chem-tip" id="chemTip"></div>
     </section>
 
     <section class="card">
@@ -783,6 +866,7 @@
     const scopeBox = document.getElementById("scopeBox");
     const estimateBtn = document.getElementById("estimateBtn");
     const feedback = document.getElementById("feedback");
+    const chemTip = document.getElementById("chemTip");
     const quoteItems = document.getElementById("quoteItems");
     const totalAmt = document.getElementById("totalAmt");
     const shareCard = document.getElementById("shareCard");
@@ -843,14 +927,26 @@
     }
 
     function normalizePhrase(raw) {
-      return raw
+      return String(raw || "")
         .toLowerCase()
-        .replace(/\$(\d[\d,]*)\s*(?:sq\s*ft|sqft|square\s*feet|ft|feet)\b/g, "$1 sq ft")
+        .replace(/\$\s*(\d[\d,]*)\s*(?:sq\.?\s*ft\.?|sqft|square\s*feet|pies\s*cuadrados|pies|ft\.?|feet)\b/gi, (_, num) => {
+          return `${num.replace(/,/g, "")} sq ft`;
+        })
+        .replace(/\b(\d+(?:\.\d+)?)\s*k\s*(?:sq\.?\s*ft\.?|sqft|square\s*feet|ft\.?|feet)?\b/gi, (_, num) => {
+          return `${Math.round(Number(num) * 1000)} sq ft`;
+        })
         .replace(/(\d),(\d{3})\b/g, "$1$2")
         .replace(/[-–—]/g, " ")
+        .replace(/\b(\d+(?:\.\d+)?)\s*(?:roof\s*)?squares?\b/gi, (_, num) => {
+          return `${Math.round(Number(num) * 100)} sq ft`;
+        })
+        .replace(/\b(\d+)\s*(?:sq\.?\s*ft\.?|sqft|square\s*feet|pies\s*cuadrados|pies|ft\.?|feet)\b/gi, "$1 sq ft")
+        .replace(/\b(algae|mildew|moss|lichen|black\s*streaks?|black\s*stuff|green\s*stuff|green\s*algae|mold|moho|alga)\b/g, " algae_growth ")
+        .replace(/\b(oil\s*stains?|oil|grease|rust\s*stains?|rust|battery\s*stain|oxidation|chalking|efflorescence)\b/g, " stain_oil_rust ")
         .replace(/\b(soft\s*wash(?:ed|ing)?|house\s*wash)\b/g, " soft_wash ")
         .replace(/\b(commercial\s*building|storefront|shop|warehouse|office|apartment|condo|duplex|townhouse|building|edificio|bodega|local)\b/g, " building ")
         .replace(/\b(la\s+casa|casa|la\s+casita|casita|crib|c\s*house|mansion|home|siding|brick|stucco|hardie|hardiplank)\b/g, " house ")
+        .replace(/\b(garage\s*floor|shop\s*floor|rv\s*pad|boat\s*pad)\b/g, " garage_slab ")
         .replace(/\b(la\s+entrada|entrada|cochera|cemento|cement|concreto|concrete|slab|pad|apron)\b/g, " driveway ")
         .replace(/\b(banqueta|acera|side\s*walk|sidewalk|walk\s*way|walkway|front\s*path|steps|escalones)\b/g, " walkway ")
         .replace(/\b(cordon|cordón|curbs|curb)\b/g, " curb ")
@@ -858,7 +954,10 @@
         .replace(/\b(pool\s*deck|pool\s*area|swimming\s*pool|alberca)\b/g, " pool_deck ")
         .replace(/\b(el\s+patio|patio|porche|porch|deck|lanai|pergola)\b/g, " patio ")
         .replace(/\b(cerca|valla|fence|fencing)\b/g, " fence ")
-        .replace(/\b(techo|roof|shingles|canalones|gutters|gutter)\b/g, " roof ")
+        .replace(/\b(soffit|fascia|eaves|downspouts?|trim|canalones|gutters|gutter)\b/g, " trim_soffit ")
+        .replace(/\b(metal\s*roof|standing\s*seam|tin\s*roof)\b/g, " metal_roof ")
+        .replace(/\b(tile\s*roof|clay\s*tile|barrel\s*tile)\b/g, " tile_roof ")
+        .replace(/\b(techo|roof|shingles|shingle)\b/g, " roof ")
         .replace(/\b(dos\s+pisos|dos\s+niveles|two\s*story|2\s*story|second\s*story|double\s*story)\b/g, " two story ")
         .replace(/\b(un\s+piso|un\s+nivel|one\s*story|1\s*story|single\s*story)\b/g, " one story ")
         .replace(/\b(two\s*car|2\s*car|double\s*car)\b/g, " two car ")
@@ -873,33 +972,114 @@
 
     function extractAllSqftMentions(text) {
       const mentions = [];
-      const re = /(\d+)\s*(?:sq\s*ft|sqft|square\s*feet|pies\s*cuadrados|pies|ft|feet)/g;
+      const re = /(\d+)\s*sq\s*ft\b/gi;
       let m;
       while ((m = re.exec(text)) !== null) {
         const val = Number(m[1]);
         if (val > 0) {
-          mentions.push({ value: val, index: m.index });
+          mentions.push({ value: val, index: m.index, fullMatch: m[0] });
         }
       }
       return mentions;
     }
 
-    function findSqftForSurface(text, surfaceRegex, mentions, fallbackGlobalSqft) {
-      const match = surfaceRegex.exec(text);
-      if (match && mentions.length) {
-        const pos = match.index;
-        let best = null;
-        let bestDist = Infinity;
+    function updateChemTip(rawText) {
+      const normalized = normalizePhrase(rawText);
+      const hasAlgae = /\b(algae_growth)\b/.test(normalized);
+      if (!hasAlgae) {
+        chemTip.textContent = "";
+        chemTip.classList.remove("show");
+        return;
+      }
+
+      const mentions = extractAllSqftMentions(normalized);
+      const totalSqft = mentions.reduce((sum, m) => sum + m.value, 0);
+
+      if (totalSqft > 0) {
+        const estMixGal = Math.max(1, Math.round(totalSqft / 250));
+        chemTip.textContent = `Rough mix guide: ~${estMixGal} gal mixed (based on ${totalSqft.toLocaleString()} sq ft mentioned — approximate guide only, adjust to your rig & growth).`;
+      } else {
+        chemTip.textContent = "Algae/growth noted — mention square footage for a rough mixed-gallon estimate (approximate guide only).";
+      }
+      chemTip.classList.add("show");
+    }
+
+    const ALL_SURFACE_WORDS = [
+      "house",
+      "building",
+      "soft_wash",
+      "garage_slab",
+      "driveway",
+      "walkway",
+      "curb",
+      "pea_gravel",
+      "pool_deck",
+      "patio",
+      "fence",
+      "trim_soffit",
+      "metal_roof",
+      "tile_roof",
+      "roof"
+    ];
+
+    function hasOtherSurfaceBetween(segment, allowedSurfaceRegex) {
+      const globalAllowed = new RegExp(
+        allowedSurfaceRegex.source,
+        allowedSurfaceRegex.flags.includes("g") ? allowedSurfaceRegex.flags : allowedSurfaceRegex.flags + "g"
+      );
+      const cleaned = segment.replace(globalAllowed, " ");
+      for (const w of ALL_SURFACE_WORDS) {
+        if (new RegExp(`\\b${w}\\b`, "i").test(cleaned)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function findSqftForSurface(text, surfaceRegex, mentions, sharedSingleSqft = 0) {
+      if (!mentions.length) return { sqft: sharedSingleSqft, shared: sharedSingleSqft > 0 };
+
+      const flags = surfaceRegex.flags.includes("g") ? surfaceRegex.flags : surfaceRegex.flags + "g";
+      const globalSurfaceRegex = new RegExp(surfaceRegex.source, flags);
+      let match;
+      let best = null;
+      let bestDist = Infinity;
+
+      while ((match = globalSurfaceRegex.exec(text)) !== null) {
+        const start = match.index;
+        const end = start + match[0].length;
+
         for (const item of mentions) {
-          const dist = Math.abs(item.index - pos);
-          if (dist < bestDist && dist <= 65) {
+          const itemEnd = item.index + item.fullMatch.length;
+          const dist = item.index >= end
+            ? (item.index - end)
+            : (itemEnd <= start ? (start - itemEnd) : 0);
+
+          if (dist > 45) continue;
+
+          const sliceStart = Math.min(start, item.index);
+          const sliceEnd = Math.max(end, itemEnd);
+          const between = text.slice(sliceStart, sliceEnd);
+
+          if (/[.!?]/.test(between)) continue;
+          if (hasOtherSurfaceBetween(between, surfaceRegex)) continue;
+
+          if (dist < bestDist) {
             bestDist = dist;
             best = item.value;
           }
         }
-        if (best !== null) return best;
       }
-      return fallbackGlobalSqft;
+
+      if (best !== null) {
+        return { sqft: best, shared: false };
+      }
+
+      if (sharedSingleSqft > 0) {
+        return { sqft: sharedSingleSqft, shared: true };
+      }
+
+      return { sqft: 0, shared: false };
     }
 
     function parseScope(raw) {
@@ -908,25 +1088,58 @@
 
       const out = [];
       const mentions = extractAllSqftMentions(text);
-      const globalSqft = mentions.length ? mentions[0].value : 0;
+      const singleSqft = mentions.length === 1 ? mentions[0].value : 0;
 
       const twoStory = /\b(two\s*story)\b/.test(text);
       const oneStory = /\b(one\s*story)\b/.test(text);
       const hasSoftWash = /\b(soft_wash)\b/.test(text);
       const hasBuilding = /\b(building)\b/.test(text);
       const hasHouse = /\b(house)\b/.test(text);
+      const hasGarageSlab = /\b(garage_slab)\b/.test(text);
+      const hasDriveway = /\b(driveway)\b/.test(text);
+      const hasWalk = /\b(walkway)\b/.test(text);
+      const hasCurb = /\b(curb)\b/.test(text);
+      const hasPeaGravel = /\b(pea_gravel)\b/.test(text);
+      const hasPoolDeck = /\b(pool_deck)\b/.test(text);
+      const hasPatio = /\b(patio)\b/.test(text);
+      const hasFence = /\b(fence)\b/.test(text);
+      const hasTrimSoffit = /\b(trim_soffit)\b/.test(text);
+      const hasMetalRoof = /\b(metal_roof)\b/.test(text);
+      const hasTileRoof = /\b(tile_roof)\b/.test(text);
+      const hasRoof = /\b(roof)\b/.test(text);
+      const hasStain = /\b(stain_oil_rust)\b/.test(text);
+      const stainAddon = hasStain ? 45 : 0;
+      const stainTag = hasStain ? ", stain/prep note" : "";
 
-      const hasAnySurface = /\b(building|house|soft_wash|driveway|walkway|curb|pea_gravel|pool_deck|patio|fence|roof)\b/.test(text);
+      const hasStructure = hasBuilding || twoStory || oneStory || hasHouse || hasSoftWash;
+      const hasAnySurface = hasStructure || hasGarageSlab || hasDriveway || hasWalk || hasCurb || hasPeaGravel || hasPoolDeck || hasPatio || hasFence || hasTrimSoffit || hasMetalRoof || hasTileRoof || hasRoof;
+
+      const surfaceCount = [
+        hasStructure,
+        hasGarageSlab,
+        hasDriveway,
+        hasWalk,
+        hasCurb,
+        hasPeaGravel,
+        hasPoolDeck || hasPatio,
+        hasFence,
+        hasTrimSoffit,
+        hasMetalRoof || hasTileRoof || hasRoof
+      ].filter(Boolean).length;
+
+      const sharedSingleSqft = (mentions.length === 1 && surfaceCount >= 2) ? singleSqft : 0;
+      const loneSingleSqft = (mentions.length === 1 && !hasAnySurface) ? singleSqft : 0;
 
       if (hasBuilding) {
         const isTwo = twoStory && !oneStory;
         const rate = isTwo ? 0.19 : 0.15;
         const baseMin = isTwo ? 360 : 250;
-        const sqft = findSqftForSurface(text, /\b(building)\b/, mentions, globalSqft);
-        const price = sqft > 0 ? Math.max(baseMin, Math.round(sqft * rate)) : (isTwo ? 450 : 300);
+        const { sqft, shared } = findSqftForSurface(text, /\b(building)\b/, mentions, sharedSingleSqft);
+        const price = (sqft > 0 ? Math.max(baseMin, Math.round(sqft * rate)) : (isTwo ? 450 : 300)) + stainAddon;
+        const sharedTag = shared ? " shared est." : "";
         const note = sqft > 0
-          ? `~${sqft.toLocaleString()} sq ft ($${rate.toFixed(2)}/sq ft ${hasSoftWash ? "soft wash" : "building wash"})`
-          : (isTwo ? "2-story building wash rate" : "1-story building wash rate");
+          ? `~${sqft.toLocaleString()} sq ft${sharedTag} ($${rate.toFixed(2)}/sq ft ${hasSoftWash ? "soft wash" : "building wash"}${stainTag})`
+          : (isTwo ? `2-story building wash rate${stainTag}` : `1-story building wash rate${stainTag}`);
         out.push({
           name: isTwo
             ? (hasSoftWash ? "2-Story Building Soft Wash" : "2-Story Building Wash")
@@ -934,15 +1147,16 @@
           note,
           price
         });
-      } else if (twoStory || oneStory || hasHouse || hasSoftWash || (!hasAnySurface && globalSqft > 0)) {
+      } else if (hasStructure || loneSingleSqft > 0) {
         const isTwo = twoStory && !oneStory;
         const rate = isTwo ? 0.18 : 0.14;
         const baseMin = isTwo ? 325 : 225;
-        const sqft = findSqftForSurface(text, /\b(house|soft_wash)\b/, mentions, globalSqft);
-        const price = sqft > 0 ? Math.max(baseMin, Math.round(sqft * rate)) : (isTwo ? 350 : 235);
+        const { sqft, shared } = findSqftForSurface(text, /\b(house|soft_wash)\b/, mentions, sharedSingleSqft || loneSingleSqft);
+        const price = (sqft > 0 ? Math.max(baseMin, Math.round(sqft * rate)) : (isTwo ? 350 : 235)) + stainAddon;
+        const sharedTag = shared ? " shared est." : "";
         const note = sqft > 0
-          ? `~${sqft.toLocaleString()} sq ft ($${rate.toFixed(2)}/sq ft ${hasSoftWash ? "soft wash" : "home wash"})`
-          : (isTwo ? "2-story soft-wash / home rate" : "1-story soft-wash / home rate");
+          ? `~${sqft.toLocaleString()} sq ft${sharedTag} ($${rate.toFixed(2)}/sq ft ${hasSoftWash ? "soft wash" : "home wash"}${stainTag})`
+          : (isTwo ? `2-story soft-wash / home rate${stainTag}` : `1-story soft-wash / home rate${stainTag}`);
         out.push({
           name: isTwo
             ? (hasSoftWash ? "2-Story Home Soft Wash" : "2-Story House Wash")
@@ -952,14 +1166,30 @@
         });
       }
 
-      if (/\b(driveway)\b/.test(text)) {
-        const sqft = findSqftForSurface(text, /\b(driveway)\b/, mentions, 0);
+      if (hasGarageSlab) {
+        const { sqft, shared } = findSqftForSurface(text, /\b(garage_slab)\b/, mentions, sharedSingleSqft);
+        const sharedTag = shared ? " shared est." : "";
+        const price = (sqft > 0 ? Math.max(125, Math.round(sqft * 0.24)) : 135) + stainAddon;
+        const note = sqft > 0
+          ? `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.24/sq ft slab/pad rate${stainTag})`
+          : `Garage / RV / shop slab rate${stainTag}`;
+        out.push({
+          name: "Garage / RV Slab Wash",
+          note,
+          price
+        });
+      }
+
+      if (hasDriveway) {
+        const hasCarTier = /\b(three\s*car|two\s*car|one\s*car)\b/.test(text);
+        const { sqft, shared } = findSqftForSurface(text, /\b(driveway)\b/, mentions, hasCarTier ? 0 : sharedSingleSqft);
         if (sqft > 0) {
           const rate = 0.22;
-          const price = Math.max(95, Math.round(sqft * rate));
+          const price = Math.max(95, Math.round(sqft * rate)) + stainAddon;
+          const sharedTag = shared ? " shared est." : "";
           out.push({
             name: "Driveway Wash",
-            note: `~${sqft.toLocaleString()} sq ft ($${rate.toFixed(2)}/sq ft concrete rate)`,
+            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($${rate.toFixed(2)}/sq ft concrete rate${stainTag})`,
             price
           });
         } else {
@@ -989,43 +1219,47 @@
             note += ", wide";
           }
 
+          price += stainAddon;
+          note += stainTag;
+
           out.push({ name: "Driveway Wash", note, price });
         }
       }
 
-      const hasWalk = /\b(walkway)\b/.test(text);
-      const hasCurb = /\b(curb)\b/.test(text);
       if (hasWalk && hasCurb) {
-        const sqft = findSqftForSurface(text, /\b(walkway|curb)\b/, mentions, 0);
+        const { sqft, shared } = findSqftForSurface(text, /\b(walkway|curb)\b/, mentions, sharedSingleSqft);
         if (sqft > 0) {
           const price = Math.max(55, Math.round(sqft * 0.20));
+          const sharedTag = shared ? " shared est." : "";
           out.push({
             name: "Walkway & Curb",
-            note: `~${sqft.toLocaleString()} sq ft ($0.20/sq ft path & curb rate)`,
+            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.20/sq ft path & curb rate)`,
             price
           });
         } else {
           out.push({ name: "Walkway & Curb", note: "Combined path & curb rate", price: 55 });
         }
       } else if (hasWalk) {
-        const sqft = findSqftForSurface(text, /\b(walkway)\b/, mentions, 0);
+        const { sqft, shared } = findSqftForSurface(text, /\b(walkway)\b/, mentions, sharedSingleSqft);
         if (sqft > 0) {
           const price = Math.max(35, Math.round(sqft * 0.20));
+          const sharedTag = shared ? " shared est." : "";
           out.push({
             name: "Walkway",
-            note: `~${sqft.toLocaleString()} sq ft ($0.20/sq ft walkway rate)`,
+            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.20/sq ft walkway rate)`,
             price
           });
         } else {
           out.push({ name: "Walkway", note: "Standard walkway rate", price: 35 });
         }
       } else if (hasCurb) {
-        const sqft = findSqftForSurface(text, /\b(curb)\b/, mentions, 0);
+        const { sqft, shared } = findSqftForSurface(text, /\b(curb)\b/, mentions, sharedSingleSqft);
         if (sqft > 0) {
           const price = Math.max(30, Math.round(sqft * 0.20));
+          const sharedTag = shared ? " shared est." : "";
           out.push({
             name: "Curb",
-            note: `~${sqft.toLocaleString()} sq ft ($0.20/sq ft curb rate)`,
+            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.20/sq ft curb rate)`,
             price
           });
         } else {
@@ -1033,13 +1267,14 @@
         }
       }
 
-      if (/\b(pea_gravel)\b/.test(text)) {
-        const sqft = findSqftForSurface(text, /\b(pea_gravel)\b/, mentions, 0);
+      if (hasPeaGravel) {
+        const { sqft, shared } = findSqftForSurface(text, /\b(pea_gravel)\b/, mentions, sharedSingleSqft);
         if (sqft > 0) {
           const price = Math.max(65, Math.round(sqft * 0.16));
+          const sharedTag = shared ? " shared est." : "";
           out.push({
             name: "Pea Gravel Area / Border",
-            note: `~${sqft.toLocaleString()} sq ft ($0.16/sq ft low-pressure rinse; avoid blasting stone)`,
+            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.16/sq ft low-pressure rinse; avoid blasting stone)`,
             price
           });
         } else {
@@ -1051,25 +1286,27 @@
         }
       }
 
-      if (/\b(pool_deck)\b/.test(text)) {
-        const sqft = findSqftForSurface(text, /\b(pool_deck)\b/, mentions, 0);
+      if (hasPoolDeck) {
+        const { sqft, shared } = findSqftForSurface(text, /\b(pool_deck)\b/, mentions, sharedSingleSqft);
         if (sqft > 0) {
           const price = Math.max(145, Math.round(sqft * 0.25));
+          const sharedTag = shared ? " shared est." : "";
           out.push({
             name: "Pool Deck",
-            note: `~${sqft.toLocaleString()} sq ft ($0.25/sq ft pool deck rate)`,
+            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.25/sq ft pool deck rate)`,
             price
           });
         } else {
           out.push({ name: "Pool Deck", note: "Standard pool deck rate", price: 145 });
         }
-      } else if (/\b(patio)\b/.test(text)) {
-        const sqft = findSqftForSurface(text, /\b(patio)\b/, mentions, 0);
+      } else if (hasPatio) {
+        const { sqft, shared } = findSqftForSurface(text, /\b(patio)\b/, mentions, sharedSingleSqft);
         if (sqft > 0) {
           const price = Math.max(110, Math.round(sqft * 0.22));
+          const sharedTag = shared ? " shared est." : "";
           out.push({
             name: "Patio / Deck",
-            note: `~${sqft.toLocaleString()} sq ft ($0.22/sq ft patio/deck rate)`,
+            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.22/sq ft patio/deck rate)`,
             price
           });
         } else {
@@ -1077,13 +1314,14 @@
         }
       }
 
-      if (/\b(fence)\b/.test(text)) {
-        const sqft = findSqftForSurface(text, /\b(fence)\b/, mentions, 0);
+      if (hasFence) {
+        const { sqft, shared } = findSqftForSurface(text, /\b(fence)\b/, mentions, sharedSingleSqft);
         if (sqft > 0) {
           const price = Math.max(155, Math.round(sqft * 0.30));
+          const sharedTag = shared ? " shared est." : "";
           out.push({
             name: "Fence Wash",
-            note: `~${sqft.toLocaleString()} sq ft ($0.30/sq ft fence wash rate)`,
+            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.30/sq ft fence wash rate)`,
             price
           });
         } else {
@@ -1091,17 +1329,37 @@
         }
       }
 
-      if (/\b(roof)\b/.test(text)) {
-        const sqft = findSqftForSurface(text, /\b(roof)\b/, mentions, 0);
+      if (hasTrimSoffit) {
+        const { sqft, shared } = findSqftForSurface(text, /\b(trim_soffit)\b/, mentions, sharedSingleSqft);
+        const sharedTag = shared ? " shared est." : "";
+        const price = sqft > 0 ? Math.max(85, Math.round(sqft * 0.18)) : 95;
+        const note = sqft > 0
+          ? `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.18/sq ft soffit/fascia/trim rate)`
+          : "Soffit, fascia, eaves, & trim wash rate";
+        out.push({
+          name: "Trim / Soffit & Fascia",
+          note,
+          price
+        });
+      }
+
+      if (hasMetalRoof || hasTileRoof || hasRoof) {
+        const roofRegex = hasMetalRoof ? /\b(metal_roof)\b/ : (hasTileRoof ? /\b(tile_roof)\b/ : /\b(roof)\b/);
+        const label = hasMetalRoof ? "Metal Roof Wash" : (hasTileRoof ? "Tile Roof Soft Wash" : "Roof Soft Wash");
+        const baseMin = hasMetalRoof ? 310 : (hasTileRoof ? 360 : 325);
+        const rate = hasMetalRoof ? 0.25 : (hasTileRoof ? 0.32 : 0.28);
+        const flatDefault = hasMetalRoof ? 310 : (hasTileRoof ? 360 : 325);
+        const { sqft, shared } = findSqftForSurface(text, roofRegex, mentions, sharedSingleSqft);
         if (sqft > 0) {
-          const price = Math.max(325, Math.round(sqft * 0.28));
+          const price = Math.max(baseMin, Math.round(sqft * rate));
+          const sharedTag = shared ? " shared est." : "";
           out.push({
-            name: "Roof Soft Wash",
-            note: `~${sqft.toLocaleString()} sq ft ($0.28/sq ft roof treatment rate)`,
+            name: label,
+            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($${rate.toFixed(2)}/sq ft roof rate)`,
             price
           });
         } else {
-          out.push({ name: "Roof Soft Wash", note: "Standard roof treatment rate", price: 325 });
+          out.push({ name: label, note: "Standard roof treatment rate", price: flatDefault });
         }
       }
 
@@ -1123,8 +1381,8 @@
       const { bundleRate, bundleDiscountAmt, finalTotal, totalSaved } = getQuoteTotals();
       const pctLabel = Math.round(bundleRate * 100);
       bundleSummary.textContent = pctLabel > 0
-        ? `Bundle Discount: ${pctLabel}% off (${items.length} items) = -$${bundleDiscountAmt}`
-        : `Bundle Discount: 0% (${items.length} item — add 2+ for 10%–20% off)`;
+        ? `Bundle Discount: ${pctLabel}% off (${items.length} items, ${tierMult.toFixed(2)}x tier) = -$${bundleDiscountAmt}`
+        : `Bundle Discount: 0% (${items.length} item, ${tierMult.toFixed(2)}x tier — add 2+ for 10%–20% off)`;
       bundleSavingsBadge.textContent = `Saved: $${totalSaved}`;
 
       quoteItems.innerHTML = items.map((it, idx) => {
@@ -1148,6 +1406,7 @@
       const text = scopeBox.value.trim();
       finalBuf = text;
       keepScopeVisible();
+      updateChemTip(text);
       if (!text) {
         items = [];
         adj = 0;
@@ -1175,7 +1434,7 @@
 
     tierButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        tierMult = Number(btn.dataset.mult);
+        tierMult = Number(btn.dataset.mult) || 1;
         renderQuote();
       });
     });
@@ -1237,6 +1496,7 @@
       scopeBox.value = "";
       shareCard.classList.remove("show");
       setFeedback("");
+      updateChemTip("");
       renderQuote();
     });
 
@@ -1567,6 +1827,7 @@
         const combined = [finalBuf, interim.trim()].filter(Boolean).join(" ").trim();
         scopeBox.value = combined;
         keepScopeVisible();
+        updateChemTip(combined);
         if (combined) {
           items = parseScope(combined);
           renderQuote();
