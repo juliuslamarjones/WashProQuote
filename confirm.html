@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Confirm Wash Quote</title>
+  <meta name="theme-color" content="#060a11" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230ea5e9'/%3E%3Cpath d='M9 20l13-8' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>Confirm Wash Quote — Wash Pro Quote</title>
   <style>
     :root {
       --bg: #060a11;
@@ -13,7 +15,11 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-dark: #0284c7;
       --green: #22c55e;
+      --green-dark: #15803d;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
       --amber: #f59e0b;
     }
 
@@ -26,471 +32,588 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      min-height: 100%;
+      max-width: 100%;
+      overflow-x: clip;
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      padding: 20px 14px 64px;
+      padding: 18px 14px 64px;
     }
 
     .shell {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
       display: grid;
-      gap: 14px;
+      gap: 16px;
+    }
+
+    .head {
+      position: relative;
+      overflow: hidden;
+      padding: 18px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      background:
+        radial-gradient(circle at 76% 68%, rgba(251, 191, 36, 0.38) 0%, rgba(249, 115, 22, 0.22) 26%, rgba(14, 165, 233, 0.14) 55%, rgba(7, 17, 34, 0.94) 100%),
+        linear-gradient(125deg, #09182e 0%, #16325c 42%, #7c2d12 80%, #ea580c 100%);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    .head h1 {
+      margin: 0;
+      font-size: clamp(1.55rem, 5.5vw, 2.15rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    .head p {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: #e0f2fe;
+      line-height: 1.35;
     }
 
     .card {
       background: linear-gradient(180deg, #111d30 0%, var(--card) 100%);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 18px 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .quote-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quote-id {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .quote-status-pill {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .quote-status-pill.confirmed {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .quote-status-pill.declined {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .line-item {
       display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .line-item:last-child {
+      border-bottom: none;
+    }
+
+    .line-title {
+      font-weight: 750;
+      font-size: 0.98rem;
+      overflow-wrap: anywhere;
+    }
+
+    .line-sub {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .line-price {
+      font-weight: 850;
+      font-size: 1.02rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .breakdown-note {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .total-row {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
       gap: 12px;
     }
 
-    .eyebrow {
-      font-size: 0.78rem;
+    .total-lbl {
+      font-size: 1.02rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.55rem;
-      font-weight: 900;
-      line-height: 1.15;
-    }
-
-    .sub {
-      margin: 0;
-      font-size: 0.88rem;
       color: var(--muted);
-      line-height: 1.4;
+    }
+
+    .total-amt {
+      font-size: clamp(1.65rem, 7vw, 2.2rem);
+      font-weight: 900;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .field-label {
       display: block;
       font-size: 0.82rem;
       font-weight: 750;
-      color: #cbd5e1;
-      margin-bottom: 6px;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
-    .sender-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      gap: 8px;
-    }
-
-    .text-input {
+    .input-box, .note-box {
       width: 100%;
-      border-radius: 11px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      padding: 10px 12px;
-      font-size: 0.95rem;
-    }
-
-    .mini-btn {
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--card-elev);
-      color: var(--text);
-      padding: 10px 12px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .mini-btn.save {
-      border-color: rgba(56, 189, 248, 0.55);
-      background: rgba(56, 189, 248, 0.16);
-      color: #bae6fd;
-    }
-
-    .saved-hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      min-height: 16px;
-    }
-
-    .saved-hint.ok {
-      color: #86efac;
-    }
-
-    .item-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .item-row:last-child {
-      border-bottom: none;
-    }
-
-    .item-name {
-      font-weight: 750;
-      font-size: 0.96rem;
-    }
-
-    .item-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .item-price {
-      font-weight: 800;
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
-    .summary-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
+      padding: 11px 13px;
+      font-family: inherit;
       font-size: 0.94rem;
-      color: var(--muted);
     }
 
-    .total-box {
-      padding-top: 12px;
-      border-top: 2px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
+    .note-box {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.4;
     }
 
-    .total-label {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--muted);
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    .total-val {
-      font-size: 1.9rem;
-      font-weight: 900;
-      color: var(--green);
-      white-space: nowrap;
-    }
-
-    .btn {
-      width: 100%;
+    .confirm-btn, .decline-btn {
       border: 0;
-      border-radius: 13px;
-      padding: 14px 16px;
+      border-radius: 14px;
+      padding: 15px 14px;
       font-size: 1rem;
-      font-weight: 850;
+      font-weight: 900;
       cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
 
-    .btn-confirm {
-      background: linear-gradient(135deg, #22c55e, #15803d);
+    .confirm-btn:active, .decline-btn:active {
+      transform: scale(0.98);
+    }
+
+    .confirm-btn {
+      background: linear-gradient(135deg, var(--green), var(--green-dark));
       color: #041309;
     }
 
-    .btn-secondary {
-      background: var(--card-elev);
+    .decline-btn {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #ffffff;
+    }
+
+    .confirm-btn.selected {
+      outline: 3px solid #bbf7d0;
+    }
+
+    .decline-btn.selected {
+      outline: 3px solid #fecaca;
+    }
+
+    .response-card {
+      display: none;
+      gap: 12px;
+    }
+
+    .response-card.show {
+      display: grid;
+    }
+
+    .summary-box {
+      width: 100%;
+      min-height: 132px;
+      border-radius: 12px;
       border: 1px solid var(--border);
+      background: var(--bg);
       color: var(--text);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      resize: vertical;
     }
 
-    .status {
-      font-size: 0.86rem;
-      color: var(--muted);
-      min-height: 20px;
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    .status.ok {
+    .copy-btn {
+      background: var(--card-elev);
+      border: 1px solid var(--accent);
+      color: #bae6fd;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sms-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--accent);
+      color: #04101a;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 900;
+      padding: 13px;
+      border-radius: 12px;
+    }
+
+    .feedback {
+      font-size: 0.84rem;
       color: #86efac;
+      min-height: 18px;
     }
 
-    .status.warn {
-      color: #fbbf24;
+    .error-box {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.5;
+      padding: 10px 4px;
     }
   </style>
 </head>
 <body>
   <main class="shell">
-    <section class="card">
-      <div class="eyebrow" id="senderBanner">Quote Details</div>
-      <h1 id="quoteHeading">Estimate #Draft</h1>
-      <p class="sub" id="quoteSub">Review the line items and total below.</p>
+    <header class="head">
+      <h1>Review &amp; Confirm Quote</h1>
+      <p>Check the quoted work below, then confirm or decline and send your reply.</p>
+    </header>
+
+    <section class="card" id="localTestBar" style="padding: 12px 14px;">
+      <div style="font-size: 0.78rem; font-weight: 800; color: var(--amber); margin-bottom: 8px;">
+        Local Test Helper (Sample ?q= Payloads)
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <button type="button" class="copy-btn" style="padding: 8px 11px; font-size: 0.8rem;" data-sample="single">
+          Load 1-Item Quote
+        </button>
+        <button type="button" class="copy-btn" style="padding: 8px 11px; font-size: 0.8rem;" data-sample="bundle">
+          Load 2-Item Bundle
+        </button>
+        <button type="button" class="copy-btn" style="padding: 8px 11px; font-size: 0.8rem;" data-sample="empty">
+          Test Missing ?q=
+        </button>
+      </div>
     </section>
 
-    <section class="card">
-      <div>
-        <label for="senderNameInput" class="field-label">Saved Sender / Business Name</label>
-        <div class="sender-row">
-          <input
-            type="text"
-            id="senderNameInput"
-            class="text-input"
-            placeholder="Your business or driver name"
-          />
-          <button type="button" class="mini-btn save" id="saveSenderBtn">Save</button>
-          <button type="button" class="mini-btn" id="clearSenderBtn">Clear</button>
+    <section class="card" id="quoteCard">
+      <div class="quote-meta">
+        <span class="quote-id" id="quoteIdBadge">Quote</span>
+        <span class="quote-status-pill" id="quoteStatusBadge">Pending Reply</span>
+      </div>
+      <div id="quoteItems"></div>
+      <div class="breakdown-note" id="breakdownNote"></div>
+      <div class="total-row">
+        <span class="total-lbl">Quoted Total</span>
+        <span class="total-amt" id="totalAmt">—</span>
+      </div>
+    </section>
+
+    <section class="card" id="decisionCard">
+      <div class="field-group">
+        <div>
+          <label class="field-label" for="customerNameInput">Your Name (optional)</label>
+          <input type="text" id="customerNameInput" class="input-box" placeholder="e.g. Jordan Taylor" />
         </div>
-        <div class="saved-hint" id="savedHint"></div>
+        <div>
+          <label class="field-label" for="customerNoteInput">Preferred Time or Note (optional)</label>
+          <textarea id="customerNoteInput" class="note-box" placeholder="e.g. Morning works best, gate code is 1234"></textarea>
+        </div>
+      </div>
+
+      <div class="decision-grid">
+        <button type="button" class="confirm-btn" id="confirmBtn">Confirm Quote</button>
+        <button type="button" class="decline-btn" id="declineBtn">Decline Quote</button>
       </div>
     </section>
 
-    <section class="card" id="itemsCard">
-      <div id="itemsList"></div>
-      <div class="summary-line" id="adjRow" style="display:none;">
-        <span>Price Adjustment</span>
-        <span id="adjVal">$0</span>
+    <section class="card response-card" id="responseCard">
+      <div style="font-weight: 850; font-size: 1rem;" id="responseHeading">Reply Summary Ready</div>
+      <textarea id="summaryOut" class="summary-box" readonly></textarea>
+      <div class="action-row">
+        <button type="button" class="copy-btn" id="copySummaryBtn">Copy Summary</button>
+        <a href="#" class="sms-btn" id="smsReplyBtn">Send via Text</a>
       </div>
-      <div class="total-box">
-        <span class="total-label">Estimated Total</span>
-        <span class="total-val" id="totalVal">$0</span>
-      </div>
-    </section>
-
-    <section class="card">
-      <button type="button" class="btn btn-confirm" id="confirmBtn">Confirm Quote</button>
-      <button type="button" class="btn btn-secondary" id="copySummaryBtn">Copy Quote Summary</button>
-      <div class="status" id="statusMsg"></div>
+      <div class="feedback" id="replyFeedback"></div>
     </section>
   </main>
 
   <script>
-    const SAVED_SENDER_KEY = "washpro_sender_name_v1";
-
-    const senderBanner = document.getElementById("senderBanner");
-    const quoteHeading = document.getElementById("quoteHeading");
-    const quoteSub = document.getElementById("quoteSub");
-    const senderNameInput = document.getElementById("senderNameInput");
-    const saveSenderBtn = document.getElementById("saveSenderBtn");
-    const clearSenderBtn = document.getElementById("clearSenderBtn");
-    const savedHint = document.getElementById("savedHint");
-    const itemsList = document.getElementById("itemsList");
-    const adjRow = document.getElementById("adjRow");
-    const adjVal = document.getElementById("adjVal");
-    const totalVal = document.getElementById("totalVal");
+    const quoteIdBadge = document.getElementById("quoteIdBadge");
+    const quoteStatusBadge = document.getElementById("quoteStatusBadge");
+    const quoteItemsEl = document.getElementById("quoteItems");
+    const breakdownNoteEl = document.getElementById("breakdownNote");
+    const totalAmtEl = document.getElementById("totalAmt");
+    const decisionCard = document.getElementById("decisionCard");
+    const customerNameInput = document.getElementById("customerNameInput");
+    const customerNoteInput = document.getElementById("customerNoteInput");
     const confirmBtn = document.getElementById("confirmBtn");
+    const declineBtn = document.getElementById("declineBtn");
+    const responseCard = document.getElementById("responseCard");
+    const responseHeading = document.getElementById("responseHeading");
+    const summaryOut = document.getElementById("summaryOut");
     const copySummaryBtn = document.getElementById("copySummaryBtn");
-    const statusMsg = document.getElementById("statusMsg");
+    const smsReplyBtn = document.getElementById("smsReplyBtn");
+    const replyFeedback = document.getElementById("replyFeedback");
 
-    function readSavedSender() {
-      try {
-        return (localStorage.getItem(SAVED_SENDER_KEY) || "").trim();
-      } catch (_) {
-        return "";
-      }
-    }
-
-    function writeSavedSender(val) {
-      try {
-        const clean = String(val || "").trim();
-        if (clean) {
-          localStorage.setItem(SAVED_SENDER_KEY, clean);
-        } else {
-          localStorage.removeItem(SAVED_SENDER_KEY);
-        }
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function setSavedHint(msg, isOk = false) {
-      savedHint.textContent = msg;
-      savedHint.className = isOk ? "saved-hint ok" : "saved-hint";
-    }
-
-    function formatSignedMoney(amount) {
-      const num = Number(amount) || 0;
-      const absRounded = Math.round(Math.abs(num));
-      if (num < 0) return `-$${absRounded}`;
-      if (num > 0) return `+$${absRounded}`;
-      return "$0";
-    }
-
-    function formatMoney(amount) {
-      const num = Number(amount);
-      if (!Number.isFinite(num)) return "$0";
-      return `$${Math.round(num)}`;
-    }
+    let quoteData = null;
+    let selectedDecision = null;
 
     function decodeQuoteParam() {
-      const rawParam = new URLSearchParams(window.location.search).get("q");
-      if (!rawParam) return null;
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("q");
+      if (!raw) return null;
 
       try {
-        const normalizedB64 = decodeURIComponent(rawParam).replace(/ /g, "+");
-        const jsonStr = decodeURIComponent(escape(atob(normalizedB64)));
-        const parsed = JSON.parse(jsonStr);
-        if (!parsed || typeof parsed !== "object") return null;
-
-        const cleanId = typeof parsed.id === "string" && parsed.id.trim()
-          ? parsed.id.trim()
-          : "Draft";
-        const cleanItems = Array.isArray(parsed.items)
-          ? parsed.items.filter((it) => it && typeof it === "object")
-          : [];
-        const mult = Number.isFinite(Number(parsed.multiplier)) && Number(parsed.multiplier) > 0
-          ? Number(parsed.multiplier)
-          : 1;
-        const adjustment = Number.isFinite(Number(parsed.adjustment))
-          ? Number(parsed.adjustment)
-          : 0;
-        const computedSum = cleanItems.reduce((sum, it) => sum + Math.round((Number(it.price) || 0) * mult), 0);
-        const total = Number.isFinite(Number(parsed.total))
-          ? Math.max(0, Number(parsed.total))
-          : Math.max(0, computedSum + adjustment);
-        const senderName = typeof parsed.sender === "string" ? parsed.sender.trim() : "";
-
-        return {
-          id: cleanId,
-          items: cleanItems,
-          multiplier: mult,
-          adjustment,
-          total,
-          sender: senderName
-        };
+        const normalized = raw.replace(/-/g, "+").replace(/_/g, "/");
+        const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+        const jsonStr = decodeURIComponent(escape(atob(padded)));
+        return JSON.parse(jsonStr);
       } catch (_) {
-        return null;
+        try {
+          return JSON.parse(decodeURIComponent(raw));
+        } catch (_) {
+          return null;
+        }
       }
     }
 
-    let quoteData = decodeQuoteParam();
-
-    function applySenderBanner() {
-      const name = senderNameInput.value.trim();
-      senderBanner.textContent = name ? `Quote from ${name}` : "Quote Details";
+    function getBundleRate(count) {
+      if (count >= 4) return 0.20;
+      if (count === 3) return 0.15;
+      if (count === 2) return 0.10;
+      return 0;
     }
 
-    function renderConfirmView() {
-      if (!quoteData) {
-        quoteHeading.textContent = "Estimate #Draft";
-        quoteSub.textContent = "No valid quote link data was found in the URL.";
-        itemsList.innerHTML = `<div class="item-note">Open a quote link generated from Send Quote to view line items.</div>`;
-        adjRow.style.display = "none";
-        totalVal.textContent = "$0";
-        confirmBtn.disabled = true;
-        statusMsg.textContent = "Missing or invalid ?q= parameter.";
-        statusMsg.className = "status warn";
+    function computeDisplayTotal(q) {
+      if (typeof q.total === "number" && Number.isFinite(q.total)) {
+        return Math.max(0, Math.round(q.total));
+      }
+      const list = Array.isArray(q.items) ? q.items : [];
+      const baseSum = list.reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+      const mult = Number(q.multiplier) || 1;
+      const tiered = Math.round(baseSum * mult);
+      const bundleAmt = Math.round(tiered * getBundleRate(list.length));
+      const adj = Number(q.adjustment) || 0;
+      return Math.max(0, tiered - bundleAmt + adj);
+    }
+
+    function renderQuote(q) {
+      if (!q || !Array.isArray(q.items) || !q.items.length) {
+        quoteIdBadge.textContent = "No Quote";
+        quoteStatusBadge.textContent = "Invalid or Missing Link";
+        quoteStatusBadge.className = "quote-status-pill declined";
+        quoteItemsEl.innerHTML = `<div class="error-box">No valid quote data was found in this link. Ask the contractor to resend the quote link or text message.</div>`;
+        breakdownNoteEl.textContent = "";
+        totalAmtEl.textContent = "—";
+        decisionCard.style.display = "none";
         return;
       }
 
-      confirmBtn.disabled = false;
-      quoteHeading.textContent = `Estimate #${quoteData.id}`;
-      quoteSub.textContent = quoteData.items.length
-        ? `${quoteData.items.length} service item${quoteData.items.length > 1 ? "s" : ""} included`
-        : "Quote summary";
+      decisionCard.style.display = "";
+      const mult = Number(q.multiplier) || 1;
+      const adj = Number(q.adjustment) || 0;
+      const bundlePct = Math.round(getBundleRate(q.items.length) * 100);
+      const finalTotal = computeDisplayTotal(q);
 
-      if (!quoteData.items.length) {
-        itemsList.innerHTML = `<div class="item-note">No itemized lines included in this quote.</div>`;
-      } else {
-        itemsList.innerHTML = quoteData.items.map((it) => {
-          const itemName = typeof it.name === "string" && it.name.trim() ? it.name.trim() : "Wash Service";
-          const itemNote = typeof it.note === "string" && it.note.trim() ? it.note.trim() : "";
-          const basePrice = Number(it.price) || 0;
-          const displayPrice = Math.round(basePrice * quoteData.multiplier);
-          return `
-            <div class="item-row">
-              <div>
-                <div class="item-name">${itemName}</div>
-                ${itemNote ? `<div class="item-note">${itemNote}</div>` : ""}
-              </div>
-              <div class="item-price">${formatMoney(displayPrice)}</div>
+      quoteIdBadge.textContent = q.id ? `Quote ${q.id}` : "Wash Quote";
+      quoteItemsEl.innerHTML = q.items.map((it) => {
+        const lineVal = Math.round((Number(it.price) || 0) * mult);
+        return `
+          <div class="line-item">
+            <div class="line-title">
+              ${it.name || "Wash Service"}
+              ${it.note ? `<span class="line-sub">${it.note}</span>` : ""}
             </div>
-          `;
-        }).join("");
-      }
+            <div class="line-price">$${lineVal}</div>
+          </div>
+        `;
+      }).join("");
 
-      if (quoteData.adjustment !== 0) {
-        adjRow.style.display = "flex";
-        adjVal.textContent = formatSignedMoney(quoteData.adjustment);
-      } else {
-        adjRow.style.display = "none";
-      }
+      const notes = [];
+      if (Math.abs(mult - 1) > 0.001) notes.push(`Tier ${mult.toFixed(2)}x`);
+      if (bundlePct > 0) notes.push(`${bundlePct}% bundle discount`);
+      if (adj !== 0) notes.push(`Adjustment ${adj > 0 ? `+$${adj}` : `-$${Math.abs(adj)}`}`);
+      breakdownNoteEl.textContent = notes.length
+        ? `Includes: ${notes.join(" · ")}`
+        : "Standard itemized quote";
 
-      totalVal.textContent = formatMoney(quoteData.total);
+      totalAmtEl.textContent = `$${finalTotal}`;
     }
 
-    saveSenderBtn.addEventListener("click", () => {
-      const clean = senderNameInput.value.trim();
-      if (!clean) {
-        writeSavedSender("");
-        if (quoteData) quoteData.sender = "";
-        applySenderBanner();
-        setSavedHint("Cleared saved name.");
-        return;
+    function buildSummaryText(decision) {
+      const qId = quoteData?.id ? ` (${quoteData.id})` : "";
+      const total = computeDisplayTotal(quoteData);
+      const itemNames = (quoteData.items || []).map((i) => i.name).filter(Boolean).join(", ");
+      const custName = customerNameInput.value.trim();
+      const custNote = customerNoteInput.value.trim();
+      const actionWord = decision === "confirmed" ? "CONFIRMED" : "DECLINED";
+
+      const lines = [
+        `Wash Quote${qId}: ${actionWord} — $${total}`,
+        itemNames ? `Scope: ${itemNames}` : ""
+      ].filter(Boolean);
+
+      if (custName) lines.push(`Customer: ${custName}`);
+      if (custNote) lines.push(`Note: ${custNote}`);
+
+      return lines.join("\n");
+    }
+
+    function handleDecision(decision) {
+      if (!quoteData || !Array.isArray(quoteData.items) || !quoteData.items.length) return;
+      selectedDecision = decision;
+
+      confirmBtn.classList.toggle("selected", decision === "confirmed");
+      declineBtn.classList.toggle("selected", decision === "declined");
+
+      if (decision === "confirmed") {
+        quoteStatusBadge.textContent = "Confirmed";
+        quoteStatusBadge.className = "quote-status-pill confirmed";
+        responseHeading.textContent = "Quote Confirmed — Send Summary";
+        responseHeading.style.color = "#86efac";
+      } else {
+        quoteStatusBadge.textContent = "Declined";
+        quoteStatusBadge.className = "quote-status-pill declined";
+        responseHeading.textContent = "Quote Declined — Send Summary";
+        responseHeading.style.color = "#fca5a5";
       }
-      const ok = writeSavedSender(clean);
-      if (quoteData) quoteData.sender = clean;
-      applySenderBanner();
-      setSavedHint(ok ? `Saved "${clean}" on this device for future quotes.` : "Could not save in browser storage.", ok);
+
+      const summary = buildSummaryText(decision);
+      summaryOut.value = summary;
+      smsReplyBtn.href = `sms:?body=${encodeURIComponent(summary)}`;
+      replyFeedback.textContent = "";
+      responseCard.classList.add("show");
+    }
+
+    confirmBtn.addEventListener("click", () => handleDecision("confirmed"));
+    declineBtn.addEventListener("click", () => handleDecision("declined"));
+
+    customerNameInput.addEventListener("input", () => {
+      if (selectedDecision) handleDecision(selectedDecision);
     });
 
-    clearSenderBtn.addEventListener("click", () => {
-      senderNameInput.value = "";
-      writeSavedSender("");
-      if (quoteData) quoteData.sender = "";
-      applySenderBanner();
-      setSavedHint("Removed saved sender name.");
-    });
-
-    senderNameInput.addEventListener("input", () => {
-      if (quoteData) {
-        quoteData.sender = senderNameInput.value.trim();
-      }
-      applySenderBanner();
-    });
-
-    confirmBtn.addEventListener("click", () => {
-      if (!quoteData) return;
-      const fromText = senderNameInput.value.trim() ? ` from ${senderNameInput.value.trim()}` : "";
-      statusMsg.textContent = `Confirmed Estimate #${quoteData.id}${fromText} (${formatMoney(quoteData.total)}).`;
-      statusMsg.className = "status ok";
+    customerNoteInput.addEventListener("input", () => {
+      if (selectedDecision) handleDecision(selectedDecision);
     });
 
     copySummaryBtn.addEventListener("click", async () => {
-      if (!quoteData) return;
-      const fromText = senderNameInput.value.trim() ? ` (${senderNameInput.value.trim()})` : "";
-      const lines = [
-        `Estimate #${quoteData.id}${fromText}`,
-        ...quoteData.items.map((it) => `- ${it.name || "Wash Service"}: ${formatMoney((Number(it.price) || 0) * quoteData.multiplier)}`),
-        ...(quoteData.adjustment !== 0 ? [`Adjustment: ${formatSignedMoney(quoteData.adjustment)}`] : []),
-        `Total: ${formatMoney(quoteData.total)}`
-      ];
-      const text = lines.join("\n");
+      if (!summaryOut.value.trim()) return;
       try {
-        await navigator.clipboard.writeText(text);
-        statusMsg.textContent = "Quote summary copied to clipboard.";
-        statusMsg.className = "status ok";
+        await navigator.clipboard.writeText(summaryOut.value);
+        replyFeedback.textContent = "Summary copied to clipboard.";
       } catch (_) {
-        statusMsg.textContent = "Could not copy automatically—select and copy manually.";
-        statusMsg.className = "status warn";
+        summaryOut.select();
+        replyFeedback.textContent = "Select and copy the summary text above.";
       }
     });
 
-    const initialSender = (quoteData && quoteData.sender) || readSavedSender();
-    if (initialSender) {
-      senderNameInput.value = initialSender;
-      if (quoteData && !quoteData.sender) quoteData.sender = initialSender;
-      setSavedHint(`Loaded saved name: "${initialSender}"`, true);
-    } else {
-      setSavedHint("Tip: Tap Save once and it stays on this device.");
-    }
-    applySenderBanner();
-    renderConfirmView();
+    const SAMPLE_QUOTES = {
+      single: {
+        id: "Q-1042",
+        items: [
+          { name: "1-Story Home Soft Wash", note: "1-story soft-wash / home rate", price: 235 }
+        ],
+        multiplier: 1,
+        adjustment: 0,
+        total: 235
+      },
+      bundle: {
+        id: "Q-2088",
+        items: [
+          { name: "2-Story Home Soft Wash", note: "~2,400 sq ft ($0.18/sq ft soft wash)", price: 432 },
+          { name: "Driveway Wash", note: "2-car driveway rate", price: 145 }
+        ],
+        multiplier: 0.9,
+        adjustment: -15,
+        total: 452
+      }
+    };
+
+    document.querySelectorAll("#localTestBar [data-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.sample;
+        const url = new URL(window.location.href);
+        if (mode === "empty") {
+          url.searchParams.delete("q");
+        } else {
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(SAMPLE_QUOTES[mode]))));
+          url.searchParams.set("q", encoded);
+        }
+        window.history.replaceState({}, "", url.toString());
+        selectedDecision = null;
+        confirmBtn.classList.remove("selected");
+        declineBtn.classList.remove("selected");
+        responseCard.classList.remove("show");
+        quoteStatusBadge.textContent = "Pending Reply";
+        quoteStatusBadge.className = "quote-status-pill";
+        quoteData = decodeQuoteParam();
+        renderQuote(quoteData);
+      });
+    });
+
+    quoteData = decodeQuoteParam();
+    renderQuote(quoteData);
   </script>
 </body>
 </html>

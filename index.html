@@ -3,1909 +3,984 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#060a11" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230ea5e9'/%3E%3Cpath d='M9 20l13-8' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Wash%20Pro%20Quote%22%2C%22short_name%22%3A%22WashQuote%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23060a11%22%2C%22theme_color%22%3A%22%23060a11%22%7D" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <title>Wash Pro Quote</title>
+  <meta name="theme-color" content="#050608" />
+  <title>Wash Pro Quote — Talk the job. Get the price.</title>
+  <meta name="description" content="Voice quotes for pressure washers. Tap the wand, talk the job in plain English or Spanish, and text a clean quote in seconds." />
+  <!-- Facebook / text-message link preview. Replace YOUR-DOMAIN.com with your real web address. -->
+  <link rel="canonical" href="https://YOUR-DOMAIN.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Wash Pro Quote" />
+  <meta property="og:url" content="https://YOUR-DOMAIN.com/" />
+  <meta property="og:title" content="Wash Pro Quote: Talk the job. Get the price." />
+  <meta property="og:description" content="Voice quotes for pressure washers. Say the job in English or Spanish, and the quote builds itself and gets texted in seconds. Try it free for 14 days." />
+  <meta property="og:image" content="https://YOUR-DOMAIN.com/img/og-image.jpg" />
+  <meta property="og:image:secure_url" content="https://YOUR-DOMAIN.com/img/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Wash Pro Quote app spraying a house clean while the price builds" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Wash Pro Quote: Talk the job. Get the price." />
+  <meta name="twitter:description" content="Voice quotes for pressure washers. English and Spanish. Texted in seconds. 14 days free." />
+  <meta name="twitter:image" content="https://YOUR-DOMAIN.com/img/og-image.jpg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #060a11;
-      --card: #0d1522;
-      --card-elev: #132033;
-      --border: #20324b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --green: #22c55e;
-      --green-glow: rgba(34, 197, 94, 0.28);
-      --red: #ef4444;
-      --red-dark: #b91c1c;
-      --red-glow: rgba(239, 68, 68, 0.34);
-      --amber: #f59e0b;
-      --amber-bg: #241b0c;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      min-width: 0;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100%;
-      overflow-x: clip;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      padding: 18px 14px 72px;
-    }
-
-    .shell {
-      width: 100%;
-      max-width: 560px;
-      min-width: 0;
-      margin: 0 auto;
-      display: grid;
-      gap: 16px;
-    }
-
-    .head {
-      position: relative;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 12px;
-      padding: 18px 16px;
-      border-radius: 20px;
-      border: 1px solid rgba(125, 211, 252, 0.32);
-      background:
-        radial-gradient(circle at 76% 68%, rgba(251, 191, 36, 0.42) 0%, rgba(249, 115, 22, 0.26) 24%, rgba(14, 165, 233, 0.14) 52%, rgba(7, 17, 34, 0.92) 100%),
-        linear-gradient(125deg, #09182e 0%, #16325c 38%, #7c2d12 76%, #ea580c 100%);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-    }
-
-    .sunset-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .head-content {
-      position: relative;
-      z-index: 1;
-      text-shadow: 0 2px 12px rgba(4, 10, 22, 0.75);
-    }
-
-    .head h1 {
-      margin: 0;
-      font-size: clamp(1.75rem, 6.2vw, 2.55rem);
-      font-weight: 900;
-      line-height: 1.04;
-      letter-spacing: -0.03em;
-      color: #ffffff;
-      overflow-wrap: anywhere;
-    }
-
-    .head p {
-      margin: 6px 0 0;
-      font-size: 0.86rem;
-      color: #e0f2fe;
-      line-height: 1.35;
-      overflow-wrap: anywhere;
-    }
-
-    .reset-btn {
-      position: relative;
-      z-index: 1;
-      background: rgba(9, 16, 30, 0.72);
-      border: 1px solid rgba(253, 224, 71, 0.65);
-      color: #fef08a;
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 0.84rem;
-      font-weight: 750;
-      cursor: pointer;
-      white-space: nowrap;
-      backdrop-filter: blur(6px);
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-    }
-
-    .reset-btn:hover {
-      background: rgba(51, 37, 14, 0.9);
-      border-color: var(--amber);
-      color: #fef9c3;
-    }
-
-    .reset-btn:active {
-      transform: scale(0.97);
-    }
-
-    .card {
-      background: linear-gradient(180deg, #111d30 0%, var(--card) 100%);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px 16px;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      overflow-x: hidden;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-    }
-
-    .wand-center {
-      display: grid;
-      justify-items: center;
-      text-align: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      width: 100%;
-      max-width: 100%;
-    }
-
-    .wand-btn {
-      width: 118px;
-      height: 118px;
-      border-radius: 50%;
-      border: 2px solid rgba(56, 189, 248, 0.55);
-      background: radial-gradient(circle at 35% 28%, #1c3457 0%, #08101c 80%);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 0 30px rgba(14, 165, 233, 0.22);
-      transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-
-    .wand-btn:active {
-      transform: scale(0.96);
-    }
-
-    .wand-btn[aria-pressed="true"] {
-      border-color: var(--green);
-      background: radial-gradient(circle at 35% 28%, rgba(34, 197, 94, 0.34) 0%, #071b11 82%);
-      box-shadow: 0 0 38px var(--green-glow);
-    }
-
-    .wand-svg {
-      width: 82px;
-      height: 76px;
-      overflow: visible;
-    }
-
-    .spray-group {
-      opacity: 0.45;
-      transition: opacity 0.2s ease;
-    }
-
-    .wand-btn[aria-pressed="true"] .spray-group {
-      opacity: 1;
-    }
-
-    .spray-cone {
-      fill: rgba(56, 189, 248, 0.14);
-    }
-
-    .wand-btn[aria-pressed="true"] .spray-cone {
-      fill: rgba(34, 197, 94, 0.2);
-    }
-
-    .spray-streak {
-      stroke-dasharray: 12 10;
-    }
-
-    .wand-btn[aria-pressed="true"] .spray-streak {
-      animation: waterStream 0.65s linear infinite;
-    }
-
-    .wand-btn[aria-pressed="true"] .spray-droplet {
-      animation: waterDroplet 0.75s ease-out infinite;
-    }
-
-    @keyframes waterStream {
-      0% { stroke-dashoffset: 0; }
-      100% { stroke-dashoffset: -22; }
-    }
-
-    @keyframes waterDroplet {
-      0% { transform: translate(0, 0); opacity: 1; }
-      100% { transform: translate(8px, -5px); opacity: 0.2; }
-    }
-
-    .mic-label {
-      font-size: 0.94rem;
-      font-weight: 800;
-      color: var(--accent);
-      overflow-wrap: anywhere;
-    }
-
-    .wand-btn[aria-pressed="true"] + .mic-label {
-      color: var(--green);
-    }
-
-    .scope-box {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      height: 112px;
-      min-height: 112px;
-      max-height: 160px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      padding: 12px 14px;
-      font-family: inherit;
-      font-size: 0.98rem;
-      line-height: 1.45;
-      resize: none;
-      overflow-y: auto;
-      overflow-x: hidden;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .scope-box::placeholder {
-      color: #64748b;
-    }
-
-    .controls {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 10px;
-      margin-top: 12px;
-      width: 100%;
-      max-width: 100%;
-    }
-
-    .estimate-btn {
-      background: linear-gradient(135deg, #38bdf8, var(--accent-dark));
-      color: #04101a;
-      border: 0;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 0.95rem;
-      font-weight: 850;
-      cursor: pointer;
-      overflow-wrap: anywhere;
-    }
-
-    .estimate-btn:active {
-      transform: scale(0.99);
-    }
-
-    .mic-btn {
-      background: linear-gradient(135deg, #0ea5e9, #0369a1);
-      color: #ffffff;
-      border: 1px solid #38bdf8;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 0 14px rgba(14, 165, 233, 0.2);
-      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
-    }
-
-    .mic-btn.live {
-      background: linear-gradient(135deg, var(--red), var(--red-dark));
-      color: #ffffff;
-      border-color: #fca5a5;
-      box-shadow: 0 0 22px var(--red-glow);
-    }
-
-    .feedback {
-      margin-top: 10px;
-      min-height: 20px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      overflow-wrap: anywhere;
-    }
-
-    .feedback.warn {
-      color: #fbbf24;
-    }
-
-    .feedback.ok {
-      color: #86efac;
-    }
-
-    .chem-tip {
-      margin-top: 8px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-      font-size: 0.8rem;
-      line-height: 1.35;
-      display: none;
-    }
-
-    .chem-tip.show {
-      display: block;
-    }
-
-    .tier-heading {
-      font-size: 0.96rem;
-      font-weight: 850;
-      margin: 0 0 10px;
-      overflow-wrap: anywhere;
-    }
-
-    .tier-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .tier-btn {
-      background: var(--card-elev);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: left;
-      cursor: pointer;
-      display: grid;
-      gap: 3px;
-      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .tier-btn.active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: var(--accent);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
-    }
-
-    .tier-name {
-      font-size: 0.84rem;
-      font-weight: 800;
-      overflow-wrap: anywhere;
-    }
-
-    .tier-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-      line-height: 1.25;
-      overflow-wrap: anywhere;
-    }
-
-    .quick-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 10px;
-    }
-
-    .quick-pill {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: #e2e8f0;
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .quick-pill:hover {
-      border-color: var(--accent);
-      color: #bae6fd;
-    }
-
-    .bundle-box {
-      margin-top: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .bundle-badge {
-      background: rgba(34, 197, 94, 0.15);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      color: #86efac;
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .empty-state {
-      color: var(--muted);
-      font-size: 0.92rem;
-      text-align: center;
-      padding: 14px 6px;
-    }
-
-    .line-item {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .line-item:last-child {
-      border-bottom: none;
-    }
-
-    .line-title {
-      font-weight: 750;
-      font-size: 0.98rem;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .line-sub {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 400;
-      color: var(--muted);
-      margin-top: 2px;
-      overflow-wrap: anywhere;
-    }
-
-    .line-price {
-      font-weight: 850;
-      font-size: 1.02rem;
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
-    .rm-btn {
-      background: var(--card-elev);
-      border: 1px solid var(--border);
-      color: #fca5a5;
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .adj-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .adj-btn {
-      background: var(--card-elev);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 11px;
-      padding: 10px 6px;
-      font-size: 0.86rem;
-      font-weight: 750;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .adj-btn[data-adj].active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: var(--accent);
-      color: #bae6fd;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
-    }
-
-    #clearAdjBtn.active {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: var(--green);
-      color: #86efac;
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.2);
-    }
-
-    .total-row {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 2px solid var(--border);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: baseline;
-      gap: 12px;
-    }
-
-    .total-lbl {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: var(--muted);
-    }
-
-    .total-amt {
-      font-size: clamp(1.6rem, 7vw, 2.15rem);
-      font-weight: 900;
-      color: var(--green);
-      white-space: nowrap;
-    }
-
-    .map-toggle-btn {
-      width: 100%;
-      background: var(--card);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 14px;
-      padding: 13px 16px;
-      font-size: 0.96rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .map-panel {
-      display: none;
-      margin-top: 12px;
-      gap: 10px;
-    }
-
-    .map-panel.open {
-      display: grid;
-    }
-
-    .map-search-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      gap: 8px;
-    }
-
-    .map-input {
-      width: 100%;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      padding: 9px 11px;
-      font-size: 0.9rem;
-    }
-
-    .map-mini-btn {
-      background: var(--card-elev);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 0.82rem;
-      font-weight: 750;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    #skyMap {
-      width: 100%;
-      height: 250px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      overflow: hidden;
-      background: #08101c;
-    }
-
-    .map-readout {
-      font-size: 0.84rem;
-      color: var(--muted);
-      line-height: 1.4;
-      overflow-wrap: anywhere;
-    }
-
-    .map-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .cta-btn {
-      width: 100%;
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      color: #041309;
-      border: 0;
-      border-radius: 15px;
-      padding: 16px;
-      font-size: 1.08rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .share-card {
-      display: none;
-      background: var(--card-elev);
-      border: 1px solid var(--green);
-      border-radius: 15px;
-      padding: 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .share-card.show {
-      display: grid;
-      gap: 10px;
-    }
-
-    .sms-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      background: var(--accent);
-      color: #04101a;
-      text-decoration: none;
-      font-weight: 900;
-      padding: 13px;
-      border-radius: 11px;
-    }
+      --bg: #050608; --panel: #0e1015; --panel-2: #161922; --line: #23283a;
+      --text: #f7f7f2; --muted: #8d93a6; --yellow: #ffd400; --water: #00d4ff; --green: #2bff88; --red: #ff3b4e;
+      --display: "Anton", "Impact", "Arial Narrow", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+    /* nav */
+    .nav { position: sticky; top: 0; z-index: 50; background: rgba(5, 6, 8, 0.82); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 104px; gap: 12px; }
+    .logo { display: flex; align-items: center; gap: 14px; font-family: var(--display); font-size: clamp(1.9rem, 7.4vw, 3rem); text-transform: uppercase; letter-spacing: 0.02em; text-decoration: none; white-space: nowrap; filter: drop-shadow(0 0 22px rgba(255, 212, 0, 0.3)); }
+    .logo img { width: clamp(52px, 15vw, 72px); height: clamp(52px, 15vw, 72px); border-radius: 18px; box-shadow: 0 0 30px rgba(255, 212, 0, 0.5); transform: rotate(-5deg); }
+    @media (max-width: 760px) { .nav .wrap { height: 88px; } .logo { font-size: clamp(1.5rem, 6.4vw, 2.2rem); gap: 10px; } .logo img { width: 46px; height: 46px; } .nav-links .btn { padding: 10px 12px; font-size: 0.8rem; } }
+    .lbl-short { display: none; }
+    @media (max-width: 760px) { .nav-links .lbl-long { display: none; } .nav-links .lbl-short { display: inline; } .logo { font-size: 1.45rem; } .logo img { width: 42px; height: 42px; border-radius: 12px; } .nav .wrap { height: 76px; padding: 0 14px; } }
+    .dl-btn svg { width: 18px; height: 18px; flex: none; }
+    .dl-btn.ready { animation: readyPulse 1.6s ease-in-out infinite; }
+    @keyframes readyPulse { 50% { box-shadow: 0 0 0 8px rgba(255,212,0,0), 0 0 34px rgba(255,212,0,0.8); } }
+    .dl-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(5,6,8,0.94); border-top: 1px solid rgba(255,212,0,0.35); backdrop-filter: blur(12px); display: none; transform: translateY(110%); transition: transform 0.3s ease; }
+    .dl-bar.show { transform: none; }
+    .dl-bar button { width: 100%; }
+    @media (max-width: 900px) { .dl-bar { display: block; } body { padding-bottom: 84px; } }
+    .logo b { color: var(--yellow); font-weight: 400; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-weight: 800; font-size: 0.9rem; }
+    .nav-links a { text-decoration: none; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.btn-yellow, .nav-links a.btn-yellow:hover { color: #000; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 16px; padding: 16px 24px; font-weight: 900; font-size: 1rem; text-decoration: none; cursor: pointer; font-family: inherit; transition: transform 0.12s ease, box-shadow 0.2s ease; white-space: nowrap; }
+    .btn:active { transform: scale(0.97); }
+    .btn-yellow { background: var(--yellow); color: #000; box-shadow: 0 12px 34px rgba(255, 212, 0, 0.35); }
+    .btn-yellow:hover { box-shadow: 0 14px 44px rgba(255, 212, 0, 0.55); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1.5px solid rgba(255,255,255,0.22); }
+    .btn-sm { padding: 10px 16px; font-size: 0.88rem; border-radius: 12px; }
+    @media (max-width: 760px) { .nav-links a:not(.btn) { display: none; } }
+
+    /* hero */
+    .hero { position: relative; padding: 56px 0 40px; overflow: hidden; }
+    .hero::before { content: ""; position: absolute; inset: -30% -10% auto; height: 760px; background: radial-gradient(closest-side, rgba(255, 212, 0, 0.16), transparent 70%), radial-gradient(closest-side at 80% 60%, rgba(0, 212, 255, 0.12), transparent 70%); pointer-events: none; }
+    .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+    @media (min-width: 901px) { .hero h1 { font-size: clamp(4.4rem, 6.6vw, 6rem); } }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 30px; } .hero { padding-top: 30px; } }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(0, 212, 255, 0.4); background: rgba(0, 212, 255, 0.08); color: #c6f6ff; font-size: 0.78rem; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; }
+    .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--water); box-shadow: 0 0 10px var(--water); }
+    h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(3.4rem, 11vw, 7.2rem); line-height: 0.9; letter-spacing: 0.005em; margin: 18px 0 18px; }
+    h1 .y { color: var(--yellow); text-shadow: 0 0 40px rgba(255, 212, 0, 0.35); }
+    h1 .w { background: linear-gradient(100deg, #fff 0%, #fff 40%, #bff6ff 47%, var(--water) 50%, #bff6ff 53%, #fff 60%, #fff 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 5s ease-in-out infinite; }
+    @keyframes shine { 0%, 55% { background-position: 100% 0; } 85%, 100% { background-position: 0% 0; } }
+    .lede { font-size: clamp(1.05rem, 2.6vw, 1.25rem); line-height: 1.55; color: #c9ccd6; max-width: 540px; margin: 0 0 26px; font-weight: 500; }
+    .lede b { color: var(--text); }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .trust { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+    .trust span::before { content: "✓ "; color: var(--green); }
+
+    /* demo stage */
+    .device { position: relative; border-radius: 32px; padding: 10px; background: linear-gradient(160deg, #2a2d38, #0b0c10); box-shadow: 0 40px 100px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.06), 0 0 80px rgba(255, 212, 0, 0.12); max-width: 520px; width: 100%; justify-self: center; }
+    .wand-stage { position: relative; width: 100%; aspect-ratio: 4 / 4.4; border-radius: 24px; overflow: hidden; background: #0b1426; }
+    #sprayCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .stage-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,6,8,0.75) 0%, rgba(5,6,8,0.2) 32%, rgba(5,6,8,0) 48%); pointer-events: none; z-index: 1; }
+    .demo-total { position: absolute; top: 16px; left: 18px; right: 18px; z-index: 3; pointer-events: none; }
+    .demo-total .lbl { font-size: 0.68rem; font-weight: 850; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(247,247,242,0.75); }
+    .demo-total .amt { font-family: var(--display); font-size: clamp(3rem, 12vw, 4.6rem); line-height: 0.95; color: var(--yellow); text-shadow: 0 0 30px rgba(255,212,0,0.45), 0 4px 0 rgba(0,0,0,0.5); display: inline-block; transform-origin: left center; }
+    .demo-total .amt.dim { color: rgba(247,247,242,0.35); text-shadow: none; }
+    .demo-total .amt.bump { animation: bump 0.45s cubic-bezier(.2,1.6,.4,1); }
+    @keyframes bump { 35% { transform: scale(1.12); } }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { font-size: 0.74rem; font-weight: 850; padding: 5px 9px; border-radius: 999px; background: rgba(5,6,8,0.72); border: 1px solid rgba(255,212,0,0.55); color: #fff4b0; animation: pop 0.4s cubic-bezier(.2,1.5,.4,1); backdrop-filter: blur(6px); }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.9); } }
+    .caption { position: absolute; left: 12px; right: 12px; bottom: 34%; z-index: 3; padding: 10px 13px; border-radius: 14px; background: rgba(5,6,8,0.74); border: 1px solid rgba(0,212,255,0.35); backdrop-filter: blur(8px); font-size: 0.92rem; font-weight: 750; line-height: 1.35; min-height: 2.6em; opacity: 0; transition: opacity 0.25s ease; pointer-events: none; }
+    .caption.show { opacity: 1; }
+    .stage-badge { position: absolute; right: 12px; bottom: 14px; z-index: 3; display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 999px; background: rgba(5,6,8,0.7); border: 1.5px solid rgba(255,212,0,0.6); color: #fff7c2; font-size: 0.74rem; font-weight: 850; backdrop-filter: blur(8px); pointer-events: none; }
+    .stage-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+    .wand-stage.live .stage-badge { border-color: var(--red); } .wand-stage.live .stage-badge .dot { background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .wand-stage.spraying .stage-badge { border-color: var(--water); color: #d6f8ff; } .wand-stage.spraying .stage-badge .dot { background: var(--water); box-shadow: 0 0 12px var(--water); }
+    .wand-btn { position: absolute; left: 12px; bottom: 12px; z-index: 2; width: clamp(92px, 24%, 124px); aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--yellow); background: radial-gradient(circle at 35% 28%, rgba(34,34,34,0.95) 0%, rgba(5,5,5,0.97) 75%); padding: 0; overflow: visible; cursor: pointer; box-shadow: 0 0 0 5px rgba(0,0,0,0.55), 0 0 34px rgba(255,212,0,0.55); }
+    .wand-btn[aria-pressed="true"] { border-color: var(--water); box-shadow: 0 0 0 5px rgba(0,0,0,0.55), 0 0 44px rgba(0,212,255,0.75); }
+    .wand-ring { position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; pointer-events: none; }
+    .wand-btn[aria-pressed="true"] .wand-ring { animation: ringOut 1.6s ease-out infinite; } .wand-btn[aria-pressed="true"] .wand-ring.r2 { animation-delay: 0.8s; }
+    @keyframes ringOut { 0% { transform: scale(1); border-color: rgba(0,212,255,0.8); } 100% { transform: scale(1.6); border-color: rgba(0,212,255,0); } }
+    .wand-svg { position: absolute; left: -8%; top: 4%; width: 152%; height: auto; overflow: visible; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6)); }
+    .wand-stage.spraying .wand-svg { animation: recoil 0.09s linear infinite; }
+    @keyframes recoil { 50% { transform: translate(-0.6px, 0.5px); } }
+    .toast { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) scale(0.9); z-index: 5; background: var(--green); color: #000; font-weight: 900; padding: 14px 20px; border-radius: 16px; box-shadow: 0 16px 40px rgba(43,255,136,0.35); opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; white-space: nowrap; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .demo-note { text-align: center; color: var(--muted); font-size: 0.78rem; font-weight: 700; margin-top: 10px; }
+
+    /* sections */
+    section { padding: 70px 0; }
+    .demo-frame { margin-top: 26px; border-radius: 28px; overflow: hidden; border: 1.5px solid rgba(255,212,0,0.25); background: #07080a; box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 80px rgba(255,212,0,0.08); height: min(88vh, 860px); min-height: 560px; }
+    .demo-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .demo-share { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .kicker { color: var(--water); font-weight: 900; font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; }
+    h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(2.4rem, 7vw, 4.2rem); line-height: 0.95; margin: 10px 0 14px; }
+    h2 .y { color: var(--yellow); }
+    .sub { color: #b9bdc9; font-size: 1.08rem; line-height: 1.55; max-width: 640px; margin: 0 0 34px; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: step; }
+    @media (max-width: 820px) { .steps { grid-template-columns: 1fr; } }
+    .step { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 26px 22px 24px; overflow: hidden; }
+    .step::before { counter-increment: step; content: counter(step); position: absolute; right: 14px; top: -18px; font-family: var(--display); font-size: 7rem; color: rgba(255,212,0,0.08); }
+    .step .ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,212,0,0.12); border: 1px solid rgba(255,212,0,0.35); margin-bottom: 16px; }
+    .step h3 { margin: 0 0 8px; font-size: 1.2rem; font-weight: 900; }
+    .step p { margin: 0; color: #aeb3c0; line-height: 1.5; }
+
+    .say { display: grid; gap: 14px; }
+    .say-row { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; align-items: stretch; }
+    @media (max-width: 820px) { .say-row { grid-template-columns: 1fr; } }
+    .bubble { background: var(--panel-2); border: 1px solid var(--line); border-radius: 22px 22px 22px 6px; padding: 18px 20px; font-size: 1.05rem; font-weight: 700; line-height: 1.45; position: relative; }
+    .bubble .who { display: block; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--water); margin-bottom: 6px; }
+    .result { background: linear-gradient(160deg, #15130a, #0e1015); border: 1px solid rgba(255,212,0,0.35); border-radius: 22px; padding: 16px 20px; display: grid; gap: 6px; }
+    .result .line { display: flex; justify-content: space-between; gap: 10px; font-weight: 800; font-size: 0.95rem; }
+    .result .line span:last-child { font-family: var(--display); font-size: 1.2rem; font-weight: 400; }
+    .result .tot { border-top: 1px solid rgba(255,212,0,0.25); margin-top: 4px; padding-top: 8px; color: var(--yellow); }
+    .result .tot span:last-child { font-size: 1.6rem; }
+    .result .note { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+
+    .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 900px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .features { grid-template-columns: 1fr; } }
+    .feat { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px; transition: border-color 0.2s ease, transform 0.2s ease; }
+    .feat:hover { border-color: rgba(255,212,0,0.45); transform: translateY(-3px); }
+    .feat .ic { font-size: 1.7rem; margin-bottom: 10px; }
+    .feat h3 { margin: 0 0 6px; font-size: 1.08rem; font-weight: 900; }
+    .feat p { margin: 0; color: #aeb3c0; line-height: 1.5; font-size: 0.95rem; }
+
+    .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 900px; }
+    @media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }
+    .plan { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 28px; padding: 28px 24px; display: grid; gap: 14px; align-content: start; }
+    .plan.pro { border: 2px solid var(--yellow); background: linear-gradient(170deg, rgba(255,212,0,0.1), var(--panel) 45%); box-shadow: 0 20px 60px rgba(255,212,0,0.12); }
+    .plan .tag { position: absolute; top: -13px; right: 20px; background: var(--yellow); color: #000; font-weight: 900; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; }
+    .plan h3 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+    .plan .price { font-family: var(--display); font-size: 4rem; line-height: 0.9; }
+    .plan .price small { font-family: "Inter", sans-serif; font-size: 1rem; font-weight: 800; color: var(--muted); }
+    .plan .trial { color: var(--green); font-weight: 900; font-size: 0.9rem; }
+    .plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .plan li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; color: #c9ccd6; line-height: 1.4; font-size: 0.95rem; }
+    .plan li::before { content: "✓"; color: var(--yellow); font-weight: 900; }
+    .plan .btn { width: 100%; margin-top: 6px; white-space: normal; }
+    #wash-pro-trial { display: grid; }
+    .checkout-status { margin: 8px 0 0; min-height: 1.2em; font-size: 0.85rem; font-weight: 800; color: #ffb4bc; text-align: center; }
+    .checkout-btn[disabled] { opacity: 0.7; cursor: wait; }
+    .cancel-note { margin: 0 0 18px; padding: 12px 16px; border-radius: 14px; background: rgba(255,212,0,0.08); border: 1px solid rgba(255,212,0,0.35); color: #fff4b0; font-weight: 700; display: none; }
+    .install { position: relative; border-radius: 32px; padding: clamp(28px, 6vw, 56px); background: radial-gradient(circle at 15% 20%, rgba(255,212,0,0.18), transparent 55%), radial-gradient(circle at 90% 90%, rgba(0,212,255,0.16), transparent 50%), var(--panel); border: 1px solid rgba(255,212,0,0.3); overflow: hidden; }
+    .install-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; align-items: center; }
+    @media (max-width: 820px) { .install-grid { grid-template-columns: 1fr; } }
+    .how { display: grid; gap: 10px; }
+    .how div { background: rgba(5,6,8,0.6); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; font-size: 0.92rem; line-height: 1.45; color: #c9ccd6; }
+    .how b { color: var(--text); }
+    .install-msg { margin-top: 12px; color: var(--green); font-weight: 800; font-size: 0.9rem; min-height: 1.2em; }
+
+    footer { padding: 40px 0 60px; border-top: 1px solid var(--line); margin-top: 30px; }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
+    .maker { font-family: var(--display); font-size: 1.6rem; text-transform: uppercase; letter-spacing: 0.02em; }
+    .maker span { color: var(--yellow); }
+    .maker small { display: block; font-family: "Inter", sans-serif; font-size: 0.74rem; font-weight: 900; letter-spacing: 0.24em; color: var(--water); margin-top: 4px; }
+    .maker-small { font-size: 0.74rem; font-weight: 700; color: #5d6274; letter-spacing: 0.03em; }
+    .fine { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } h1 .w, .wand-btn .wand-ring, .wand-stage.spraying .wand-svg { animation: none !important; } }
   </style>
 </head>
 <body>
-  <main class="shell">
-    <header class="head">
-      <svg class="sunset-svg" viewBox="0 0 560 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="sunsetSky" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#071326" />
-            <stop offset="36%" stop-color="#0f2b54" />
-            <stop offset="72%" stop-color="#9a3412" />
-            <stop offset="100%" stop-color="#f97316" />
-          </linearGradient>
-          <radialGradient id="sunsetGlow" cx="76%" cy="68%" r="45%">
-            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
-            <stop offset="35%" stop-color="#fb923c" stop-opacity="0.65" />
-            <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
-          </radialGradient>
-          <linearGradient id="whiteStreak" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.05" />
-            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.72" />
-            <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0" />
-          </linearGradient>
-          <linearGradient id="blueStreak" x1="0%" y1="80%" x2="100%" y2="20%">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.1" />
-            <stop offset="55%" stop-color="#7dd3fc" stop-opacity="0.65" />
-            <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <rect width="560" height="150" fill="url(#sunsetSky)" />
-        <rect width="560" height="150" fill="url(#sunsetGlow)" />
-        <circle cx="425" cy="96" r="28" fill="#fde047" opacity="0.92" />
-        <circle cx="425" cy="96" r="44" fill="#f59e0b" opacity="0.28" />
-        <path d="M-20 128 Q170 72 440 24" fill="none" stroke="url(#whiteStreak)" stroke-width="5" stroke-linecap="round" />
-        <path d="M25 142 Q235 84 520 38" fill="none" stroke="url(#blueStreak)" stroke-width="4" stroke-linecap="round" />
-        <path d="M90 112 Q285 68 565 18" fill="none" stroke="url(#whiteStreak)" stroke-width="3" stroke-linecap="round" />
-        <path d="M150 138 Q350 96 575 62" fill="none" stroke="url(#blueStreak)" stroke-width="3.5" stroke-linecap="round" />
-        <rect x="0" y="114" width="560" height="36" fill="rgba(4, 10, 22, 0.36)" />
-      </svg>
-      <div class="head-content">
-        <h1>Wash Pro Quote</h1>
-        <p>Speak or type buildings, homes, driveways, fences, &amp; sq ft</p>
+  <nav class="nav">
+    <div class="wrap">
+      <a class="logo" href="/"><img src="/icons/icon-192.png" alt="" /> Wash Pro <b>Quote</b></a>
+      <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#install">Get the app</a>
+        <button type="button" class="btn btn-yellow btn-sm dl-btn" id="navInstall"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> <span class="lbl-long">Download App</span><span class="lbl-short">Get App</span></button>
       </div>
-      <button type="button" class="reset-btn" id="resetBtn">Reset</button>
-    </header>
-
-    <section class="card">
-      <div class="wand-center">
-        <button type="button" class="wand-btn" id="wandBtn" aria-pressed="false" aria-label="Tap wand to speak job scope">
-          <svg class="wand-svg" viewBox="0 0 165 150" aria-hidden="true">
-            <path
-              d="M24 94 C12 106, 15 129, 38 130 L63 130 C74 130, 77 117, 70 107"
-              fill="none"
-              stroke="#cbd5e1"
-              stroke-width="4.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <path d="M31 92 L41 119 L54 115 L47 97 L52 94 L44 86 Z" fill="#f97316" />
-            <rect x="38" y="99" width="6.5" height="12" rx="1.5" transform="rotate(-18 41 105)" fill="#090d16" />
-            <path d="M50 89 L56 103" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" />
-            <rect x="23" y="78" width="23" height="14" rx="3" transform="rotate(-31 34 85)" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
-            <line x1="40" y1="80" x2="96" y2="46" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round" />
-            <rect x="94" y="38" width="15" height="15" rx="2.5" transform="rotate(-31 101 45)" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5" />
-            <g class="spray-group">
-              <polygon class="spray-cone" points="109,42 157,5 161,73" />
-              <line class="spray-streak" x1="109" y1="40" x2="150" y2="6" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" />
-              <line class="spray-streak" x1="110" y1="43" x2="158" y2="25" stroke="#7dd3fc" stroke-width="4.8" stroke-linecap="round" />
-              <line class="spray-streak" x1="110" y1="45" x2="158" y2="46" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" />
-              <line class="spray-streak" x1="109" y1="47" x2="153" y2="67" stroke="#0284c7" stroke-width="4.2" stroke-linecap="round" />
-              <circle class="spray-droplet" cx="135" cy="11" r="2.8" fill="#ffffff" />
-              <circle class="spray-droplet" cx="146" cy="18" r="2.6" fill="#7dd3fc" />
-              <circle class="spray-droplet" cx="150" cy="35" r="2.8" fill="#38bdf8" />
-              <circle class="spray-droplet" cx="145" cy="55" r="2.6" fill="#7dd3fc" />
-              <circle class="spray-droplet" cx="134" cy="65" r="2.5" fill="#e0f2fe" />
-            </g>
-          </svg>
-        </button>
-
-        <div class="mic-label" id="micLabel">Tap wand to speak</div>
-      </div>
-
-      <textarea
-        id="scopeBox"
-        class="scope-box"
-        placeholder='Example: "Two-story home 25,000 square feet soft washed, 5,000 sq ft driveway, and 600 sq ft fence"'
-      ></textarea>
-
-      <div class="controls">
-        <button type="button" class="estimate-btn" id="estimateBtn">Estimate From Text</button>
-        <button type="button" class="mic-btn" id="micBtn">Start Mic</button>
-      </div>
-
-      <div class="feedback" id="feedback"></div>
-      <div class="chem-tip" id="chemTip"></div>
-    </section>
-
-    <section class="card">
-      <div class="tier-heading">Tiers, Starter Prices &amp; Bundle Discounts</div>
-      <div class="tier-grid">
-        <button type="button" class="tier-btn active" data-mult="1">
-          <span class="tier-name">Essential (1.00x)</span>
-          <span class="tier-sub">Balanced starter &amp; sq ft pricing</span>
-        </button>
-        <button type="button" class="tier-btn" data-mult="0.9">
-          <span class="tier-name">Bundle Deal (0.90x)</span>
-          <span class="tier-sub">10% tier cut + multi-item bundle</span>
-        </button>
-        <button type="button" class="tier-btn" data-mult="1.15">
-          <span class="tier-name">Full Property (1.15x)</span>
-          <span class="tier-sub">Extra stain/algae treatment</span>
-        </button>
-      </div>
-
-      <div class="quick-pills">
-        <button type="button" class="quick-pill" data-add="one car driveway">+ 1-Car ($95)</button>
-        <button type="button" class="quick-pill" data-add="one story house soft washed">+ 1-Story Wash</button>
-        <button type="button" class="quick-pill" data-add="two story house soft washed">+ 2-Story Wash</button>
-        <button type="button" class="quick-pill" data-add="back patio">+ Patio ($110)</button>
-        <button type="button" class="quick-pill" data-add="pool deck">+ Pool Deck ($145)</button>
-        <button type="button" class="quick-pill" data-add="fence">+ Fence ($155)</button>
-      </div>
-
-      <div class="bundle-box">
-        <span id="bundleSummary">Bundle Discount: 0% (add 2+ items for 10%–20% bundle savings)</span>
-        <span class="bundle-badge" id="bundleSavingsBadge">Saved: $0</span>
-      </div>
-    </section>
-
-    <section class="card">
-      <div id="quoteItems">
-        <div class="empty-state">Speak or describe the job to build a quote.</div>
-      </div>
-
-      <div class="adj-grid">
-        <button type="button" class="adj-btn" data-adj="-15">-$15</button>
-        <button type="button" class="adj-btn" data-adj="-25">-$25</button>
-        <button type="button" class="adj-btn" data-adj="-50">-$50</button>
-        <button type="button" class="adj-btn" id="clearAdjBtn">No Adj</button>
-      </div>
-
-      <div class="total-row">
-        <span class="total-lbl">Estimated Total</span>
-        <span class="total-amt" id="totalAmt">—</span>
-      </div>
-    </section>
-
-    <section class="card" style="padding: 14px 16px;">
-      <button type="button" class="map-toggle-btn" id="mapToggleBtn" aria-expanded="false">
-        Sky Map Pinpoint &amp; Area Measure
-      </button>
-
-      <div class="map-panel" id="mapPanel">
-        <div class="map-search-row">
-          <input type="text" id="mapAddrInput" class="map-input" placeholder="Address or city/ZIP" />
-          <button type="button" class="map-mini-btn" id="findAddrBtn">Find</button>
-          <button type="button" class="map-mini-btn" id="myLocBtn">My GPS</button>
-        </div>
-
-        <div id="skyMap"></div>
-        <div class="map-readout" id="mapReadout">Tap the satellite map to drop pins around a building, driveway, fence, or patio (3+ pins measures sq ft).</div>
-
-        <div class="map-actions">
-          <button type="button" class="map-mini-btn" id="undoPinBtn">Undo Pin</button>
-          <button type="button" class="map-mini-btn" id="clearPinsBtn">Clear Pins</button>
-        </div>
-        <button type="button" class="map-mini-btn" id="useAreaBtn" style="width: 100%; background: rgba(56,189,248,0.14); border-color: var(--accent); color: #bae6fd;">
-          Add Measured Sq Ft to Scope
-        </button>
-      </div>
-    </section>
-
-    <section class="card" style="padding: 14px 16px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div>
-          <div style="font-weight:850; font-size:0.98rem;">Daily Job Backup &amp; Export</div>
-          <div id="dailyLogMeta" style="font-size:0.8rem; color:var(--muted); margin-top:2px;">0 jobs logged today</div>
-        </div>
-        <button type="button" class="map-mini-btn" id="exportCsvBtn">Export CSV</button>
-      </div>
-
-      <div class="map-actions" style="margin-top:10px;">
-        <button type="button" class="map-mini-btn" id="exportJsonBtn">Export JSON Backup</button>
-        <button type="button" class="map-mini-btn" id="shareDayBtn">Share / Copy Day</button>
-      </div>
-    </section>
-
-    <button type="button" class="cta-btn" id="sendBtn">Send Quote</button>
-
-    <div class="share-card" id="shareCard">
-      <div style="font-weight: 800; color: #86efac;">Quote link copied</div>
-      <a href="#" class="sms-btn" id="smsOut">Open Text Message</a>
     </div>
-  </main>
+  </nav>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script>
-    let items = [];
-    let adj = 0;
-    let tierMult = 1;
-    let listening = false;
-    let finalBuf = "";
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Built for pressure washers</span>
+        <h1><span class="w">Talk the job.</span><br /><span class="y">Get the price.</span></h1>
+        <p class="lede">Stand in the driveway, tap the wand and say it how you'd say it. <b>"Two story, twenty-five hundred square feet, hit the two-car driveway too."</b> The quote builds itself while you talk, then goes out by text before you're back in the truck.</p>
+        <div class="cta-row">
+          <a class="btn btn-yellow dl-btn" href="#install" id="heroInstall" style="font-size:1.1rem;padding:18px 26px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            Download the App · Free
+          </a>
+          <a class="btn btn-ghost" href="#demo">▶ Watch it work · 1 min</a>
+        </div>
+        <div class="trust"><span>14 days free</span><span>English &amp; Spanish</span><span>No app store</span><span>Works on any phone</span></div>
+      </div>
 
-    const wandBtn = document.getElementById("wandBtn");
-    const micBtn = document.getElementById("micBtn");
-    const micLabel = document.getElementById("micLabel");
-    const scopeBox = document.getElementById("scopeBox");
-    const estimateBtn = document.getElementById("estimateBtn");
-    const feedback = document.getElementById("feedback");
-    const chemTip = document.getElementById("chemTip");
-    const quoteItems = document.getElementById("quoteItems");
-    const totalAmt = document.getElementById("totalAmt");
-    const shareCard = document.getElementById("shareCard");
-    const smsOut = document.getElementById("smsOut");
-    const adjButtons = Array.from(document.querySelectorAll(".adj-btn[data-adj]"));
-    const clearAdjBtn = document.getElementById("clearAdjBtn");
-    const tierButtons = Array.from(document.querySelectorAll(".tier-btn[data-mult]"));
-    const bundleSummary = document.getElementById("bundleSummary");
-    const bundleSavingsBadge = document.getElementById("bundleSavingsBadge");
-
-    function keepScopeVisible() {
-      scopeBox.scrollLeft = 0;
-      scopeBox.scrollTop = scopeBox.scrollHeight;
-    }
-
-    function syncMicVisualState(isLive) {
-      listening = isLive;
-      wandBtn.setAttribute("aria-pressed", String(isLive));
-      micBtn.classList.toggle("live", isLive);
-      micBtn.textContent = isLive ? "Stop Mic" : "Start Mic";
-      micLabel.textContent = isLive ? "Listening — speak normally" : "Tap wand to speak";
-    }
-
-    function syncTierButtons() {
-      tierButtons.forEach((b) => {
-        b.classList.toggle("active", Math.abs(Number(b.dataset.mult) - tierMult) < 0.001);
-      });
-    }
-
-    function syncAdjButtons() {
-      adjButtons.forEach((b) => {
-        b.classList.toggle("active", adj !== 0 && Number(b.dataset.adj) === adj);
-      });
-      clearAdjBtn.classList.toggle("active", adj === 0 && items.length > 0);
-    }
-
-    function setFeedback(msg, kind = "") {
-      feedback.textContent = msg;
-      feedback.className = kind ? `feedback ${kind}` : "feedback";
-    }
-
-    function getBundleDiscountRate(count) {
-      if (count >= 4) return 0.20;
-      if (count === 3) return 0.15;
-      if (count === 2) return 0.10;
-      return 0;
-    }
-
-    function getQuoteTotals() {
-      const baseSum = items.reduce((s, it) => s + it.price, 0);
-      const tieredSubtotal = Math.round(baseSum * tierMult);
-      const bundleRate = getBundleDiscountRate(items.length);
-      const bundleDiscountAmt = Math.round(tieredSubtotal * bundleRate);
-      const afterBundle = Math.max(0, tieredSubtotal - bundleDiscountAmt);
-      const finalTotal = Math.max(0, afterBundle + adj);
-      const totalSaved = Math.max(0, baseSum - finalTotal);
-      return { baseSum, tieredSubtotal, bundleRate, bundleDiscountAmt, finalTotal, totalSaved };
-    }
-
-    function normalizePhrase(raw) {
-      return String(raw || "")
-        .toLowerCase()
-        .replace(/\$\s*(\d[\d,]*)\s*(?:sq\.?\s*ft\.?|sqft|square\s*feet|pies\s*cuadrados|pies|ft\.?|feet)\b/gi, (_, num) => {
-          return `${num.replace(/,/g, "")} sq ft`;
-        })
-        .replace(/\b(\d+(?:\.\d+)?)\s*k\s*(?:sq\.?\s*ft\.?|sqft|square\s*feet|ft\.?|feet)?\b/gi, (_, num) => {
-          return `${Math.round(Number(num) * 1000)} sq ft`;
-        })
-        .replace(/(\d),(\d{3})\b/g, "$1$2")
-        .replace(/[-–—]/g, " ")
-        .replace(/\b(\d+(?:\.\d+)?)\s*(?:roof\s*)?squares?\b/gi, (_, num) => {
-          return `${Math.round(Number(num) * 100)} sq ft`;
-        })
-        .replace(/\b(\d+)\s*(?:sq\.?\s*ft\.?|sqft|square\s*feet|pies\s*cuadrados|pies|ft\.?|feet)\b/gi, "$1 sq ft")
-        .replace(/\b(algae|mildew|moss|lichen|black\s*streaks?|black\s*stuff|green\s*stuff|green\s*algae|mold|moho|alga)\b/g, " algae_growth ")
-        .replace(/\b(oil\s*stains?|oil|grease|rust\s*stains?|rust|battery\s*stain|oxidation|chalking|efflorescence)\b/g, " stain_oil_rust ")
-        .replace(/\b(soft\s*wash(?:ed|ing)?|house\s*wash)\b/g, " soft_wash ")
-        .replace(/\b(commercial\s*building|storefront|shop|warehouse|office|apartment|condo|duplex|townhouse|building|edificio|bodega|local)\b/g, " building ")
-        .replace(/\b(la\s+casa|casa|la\s+casita|casita|crib|c\s*house|mansion|home|siding|brick|stucco|hardie|hardiplank)\b/g, " house ")
-        .replace(/\b(garage\s*floor|shop\s*floor|rv\s*pad|boat\s*pad)\b/g, " garage_slab ")
-        .replace(/\b(la\s+entrada|entrada|cochera|cemento|cement|concreto|concrete|slab|pad|apron)\b/g, " driveway ")
-        .replace(/\b(banqueta|acera|side\s*walk|sidewalk|walk\s*way|walkway|front\s*path|steps|escalones)\b/g, " walkway ")
-        .replace(/\b(cordon|cordón|curbs|curb)\b/g, " curb ")
-        .replace(/\b(pea\s*gravel|pebble\s*gravel|gravel\s*path|gravel\s*bed)\b/g, " pea_gravel ")
-        .replace(/\b(pool\s*deck|pool\s*area|swimming\s*pool|alberca)\b/g, " pool_deck ")
-        .replace(/\b(el\s+patio|patio|porche|porch|deck|lanai|pergola)\b/g, " patio ")
-        .replace(/\b(cerca|valla|fence|fencing)\b/g, " fence ")
-        .replace(/\b(soffit|fascia|eaves|downspouts?|trim|canalones|gutters|gutter)\b/g, " trim_soffit ")
-        .replace(/\b(metal\s*roof|standing\s*seam|tin\s*roof)\b/g, " metal_roof ")
-        .replace(/\b(tile\s*roof|clay\s*tile|barrel\s*tile)\b/g, " tile_roof ")
-        .replace(/\b(techo|roof|shingles|shingle)\b/g, " roof ")
-        .replace(/\b(dos\s+pisos|dos\s+niveles|two\s*story|2\s*story|second\s*story|double\s*story)\b/g, " two story ")
-        .replace(/\b(un\s+piso|un\s+nivel|one\s*story|1\s*story|single\s*story)\b/g, " one story ")
-        .replace(/\b(two\s*car|2\s*car|double\s*car)\b/g, " two car ")
-        .replace(/\b(three\s*car|3\s*car|triple\s*car)\b/g, " three car ")
-        .replace(/\b(one\s*car|1\s*car|single\s*car)\b/g, " one car ")
-        .replace(/\b(not\s*long|short|standard|normal|regular|average)\b/g, " standard ")
-        .replace(/\b(long\s*driveway|very\s*long|extra\s*long|long)\b/g, " long ")
-        .replace(/\b(wide|big|large|huge)\b/g, " wide ")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function extractAllSqftMentions(text) {
-      const mentions = [];
-      const re = /(\d+)\s*sq\s*ft\b/gi;
-      let m;
-      while ((m = re.exec(text)) !== null) {
-        const val = Number(m[1]);
-        if (val > 0) {
-          mentions.push({ value: val, index: m.index, fullMatch: m[0] });
-        }
-      }
-      return mentions;
-    }
-
-    function updateChemTip(rawText) {
-      const normalized = normalizePhrase(rawText);
-      const hasAlgae = /\b(algae_growth)\b/.test(normalized);
-      if (!hasAlgae) {
-        chemTip.textContent = "";
-        chemTip.classList.remove("show");
-        return;
-      }
-
-      const mentions = extractAllSqftMentions(normalized);
-      const totalSqft = mentions.reduce((sum, m) => sum + m.value, 0);
-
-      if (totalSqft > 0) {
-        const estMixGal = Math.max(1, Math.round(totalSqft / 250));
-        chemTip.textContent = `Rough mix guide: ~${estMixGal} gal mixed (based on ${totalSqft.toLocaleString()} sq ft mentioned — approximate guide only, adjust to your rig & growth).`;
-      } else {
-        chemTip.textContent = "Algae/growth noted — mention square footage for a rough mixed-gallon estimate (approximate guide only).";
-      }
-      chemTip.classList.add("show");
-    }
-
-    const ALL_SURFACE_WORDS = [
-      "house",
-      "building",
-      "soft_wash",
-      "garage_slab",
-      "driveway",
-      "walkway",
-      "curb",
-      "pea_gravel",
-      "pool_deck",
-      "patio",
-      "fence",
-      "trim_soffit",
-      "metal_roof",
-      "tile_roof",
-      "roof"
-    ];
-
-    function hasOtherSurfaceBetween(segment, allowedSurfaceRegex) {
-      const globalAllowed = new RegExp(
-        allowedSurfaceRegex.source,
-        allowedSurfaceRegex.flags.includes("g") ? allowedSurfaceRegex.flags : allowedSurfaceRegex.flags + "g"
-      );
-      const cleaned = segment.replace(globalAllowed, " ");
-      for (const w of ALL_SURFACE_WORDS) {
-        if (new RegExp(`\\b${w}\\b`, "i").test(cleaned)) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    function findSqftForSurface(text, surfaceRegex, mentions, sharedSingleSqft = 0) {
-      if (!mentions.length) return { sqft: sharedSingleSqft, shared: sharedSingleSqft > 0 };
-
-      const flags = surfaceRegex.flags.includes("g") ? surfaceRegex.flags : surfaceRegex.flags + "g";
-      const globalSurfaceRegex = new RegExp(surfaceRegex.source, flags);
-      let match;
-      let best = null;
-      let bestDist = Infinity;
-
-      while ((match = globalSurfaceRegex.exec(text)) !== null) {
-        const start = match.index;
-        const end = start + match[0].length;
-
-        for (const item of mentions) {
-          const itemEnd = item.index + item.fullMatch.length;
-          const dist = item.index >= end
-            ? (item.index - end)
-            : (itemEnd <= start ? (start - itemEnd) : 0);
-
-          if (dist > 45) continue;
-
-          const sliceStart = Math.min(start, item.index);
-          const sliceEnd = Math.max(end, itemEnd);
-          const between = text.slice(sliceStart, sliceEnd);
-
-          if (/[.!?]/.test(between)) continue;
-          if (hasOtherSurfaceBetween(between, surfaceRegex)) continue;
-
-          if (dist < bestDist) {
-            bestDist = dist;
-            best = item.value;
-          }
-        }
-      }
-
-      if (best !== null) {
-        return { sqft: best, shared: false };
-      }
-
-      if (sharedSingleSqft > 0) {
-        return { sqft: sharedSingleSqft, shared: true };
-      }
-
-      return { sqft: 0, shared: false };
-    }
-
-    function parseScope(raw) {
-      const text = normalizePhrase(raw);
-      if (!text) return [];
-
-      const out = [];
-      const mentions = extractAllSqftMentions(text);
-      const singleSqft = mentions.length === 1 ? mentions[0].value : 0;
-
-      const twoStory = /\b(two\s*story)\b/.test(text);
-      const oneStory = /\b(one\s*story)\b/.test(text);
-      const hasSoftWash = /\b(soft_wash)\b/.test(text);
-      const hasBuilding = /\b(building)\b/.test(text);
-      const hasHouse = /\b(house)\b/.test(text);
-      const hasGarageSlab = /\b(garage_slab)\b/.test(text);
-      const hasDriveway = /\b(driveway)\b/.test(text);
-      const hasWalk = /\b(walkway)\b/.test(text);
-      const hasCurb = /\b(curb)\b/.test(text);
-      const hasPeaGravel = /\b(pea_gravel)\b/.test(text);
-      const hasPoolDeck = /\b(pool_deck)\b/.test(text);
-      const hasPatio = /\b(patio)\b/.test(text);
-      const hasFence = /\b(fence)\b/.test(text);
-      const hasTrimSoffit = /\b(trim_soffit)\b/.test(text);
-      const hasMetalRoof = /\b(metal_roof)\b/.test(text);
-      const hasTileRoof = /\b(tile_roof)\b/.test(text);
-      const hasRoof = /\b(roof)\b/.test(text);
-      const hasStain = /\b(stain_oil_rust)\b/.test(text);
-      const stainAddon = hasStain ? 45 : 0;
-      const stainTag = hasStain ? ", stain/prep note" : "";
-
-      const hasStructure = hasBuilding || twoStory || oneStory || hasHouse || hasSoftWash;
-      const hasAnySurface = hasStructure || hasGarageSlab || hasDriveway || hasWalk || hasCurb || hasPeaGravel || hasPoolDeck || hasPatio || hasFence || hasTrimSoffit || hasMetalRoof || hasTileRoof || hasRoof;
-
-      const surfaceCount = [
-        hasStructure,
-        hasGarageSlab,
-        hasDriveway,
-        hasWalk,
-        hasCurb,
-        hasPeaGravel,
-        hasPoolDeck || hasPatio,
-        hasFence,
-        hasTrimSoffit,
-        hasMetalRoof || hasTileRoof || hasRoof
-      ].filter(Boolean).length;
-
-      const sharedSingleSqft = (mentions.length === 1 && surfaceCount >= 2) ? singleSqft : 0;
-      const loneSingleSqft = (mentions.length === 1 && !hasAnySurface) ? singleSqft : 0;
-
-      if (hasBuilding) {
-        const isTwo = twoStory && !oneStory;
-        const rate = isTwo ? 0.19 : 0.15;
-        const baseMin = isTwo ? 360 : 250;
-        const { sqft, shared } = findSqftForSurface(text, /\b(building)\b/, mentions, sharedSingleSqft);
-        const price = (sqft > 0 ? Math.max(baseMin, Math.round(sqft * rate)) : (isTwo ? 450 : 300)) + stainAddon;
-        const sharedTag = shared ? " shared est." : "";
-        const note = sqft > 0
-          ? `~${sqft.toLocaleString()} sq ft${sharedTag} ($${rate.toFixed(2)}/sq ft ${hasSoftWash ? "soft wash" : "building wash"}${stainTag})`
-          : (isTwo ? `2-story building wash rate${stainTag}` : `1-story building wash rate${stainTag}`);
-        out.push({
-          name: isTwo
-            ? (hasSoftWash ? "2-Story Building Soft Wash" : "2-Story Building Wash")
-            : (hasSoftWash ? "1-Story Building Soft Wash" : "1-Story Building Wash"),
-          note,
-          price
-        });
-      } else if (hasStructure || loneSingleSqft > 0) {
-        const isTwo = twoStory && !oneStory;
-        const rate = isTwo ? 0.18 : 0.14;
-        const baseMin = isTwo ? 325 : 225;
-        const { sqft, shared } = findSqftForSurface(text, /\b(house|soft_wash)\b/, mentions, sharedSingleSqft || loneSingleSqft);
-        const price = (sqft > 0 ? Math.max(baseMin, Math.round(sqft * rate)) : (isTwo ? 350 : 235)) + stainAddon;
-        const sharedTag = shared ? " shared est." : "";
-        const note = sqft > 0
-          ? `~${sqft.toLocaleString()} sq ft${sharedTag} ($${rate.toFixed(2)}/sq ft ${hasSoftWash ? "soft wash" : "home wash"}${stainTag})`
-          : (isTwo ? `2-story soft-wash / home rate${stainTag}` : `1-story soft-wash / home rate${stainTag}`);
-        out.push({
-          name: isTwo
-            ? (hasSoftWash ? "2-Story Home Soft Wash" : "2-Story House Wash")
-            : (hasSoftWash ? "1-Story Home Soft Wash" : "1-Story House Wash"),
-          note,
-          price
-        });
-      }
-
-      if (hasGarageSlab) {
-        const { sqft, shared } = findSqftForSurface(text, /\b(garage_slab)\b/, mentions, sharedSingleSqft);
-        const sharedTag = shared ? " shared est." : "";
-        const price = (sqft > 0 ? Math.max(125, Math.round(sqft * 0.24)) : 135) + stainAddon;
-        const note = sqft > 0
-          ? `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.24/sq ft slab/pad rate${stainTag})`
-          : `Garage / RV / shop slab rate${stainTag}`;
-        out.push({
-          name: "Garage / RV Slab Wash",
-          note,
-          price
-        });
-      }
-
-      if (hasDriveway) {
-        const hasCarTier = /\b(three\s*car|two\s*car|one\s*car)\b/.test(text);
-        const { sqft, shared } = findSqftForSurface(text, /\b(driveway)\b/, mentions, hasCarTier ? 0 : sharedSingleSqft);
-        if (sqft > 0) {
-          const rate = 0.22;
-          const price = Math.max(95, Math.round(sqft * rate)) + stainAddon;
-          const sharedTag = shared ? " shared est." : "";
-          out.push({
-            name: "Driveway Wash",
-            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($${rate.toFixed(2)}/sq ft concrete rate${stainTag})`,
-            price
-          });
-        } else {
-          let price = 115;
-          let note = "Standard driveway rate";
-
-          if (/\b(three\s*car)\b/.test(text)) {
-            price = 175;
-            note = "3-car driveway rate";
-          } else if (/\b(two\s*car)\b/.test(text)) {
-            price = 145;
-            note = "2-car driveway rate";
-          } else if (/\b(one\s*car)\b/.test(text)) {
-            price = 95;
-            note = "Standard 1-car driveway rate";
-          }
-
-          if (/\b(long)\b/.test(text) && !/\b(standard)\b/.test(text)) {
-            price += 40;
-            note += ", long length";
-          } else if (/\b(standard)\b/.test(text) && /\b(one\s*car)\b/.test(text)) {
-            note = "Standard 1-car, normal length";
-          }
-
-          if (/\b(wide)\b/.test(text) && !/\b(one\s*car)\b/.test(text)) {
-            price += 25;
-            note += ", wide";
-          }
-
-          price += stainAddon;
-          note += stainTag;
-
-          out.push({ name: "Driveway Wash", note, price });
-        }
-      }
-
-      if (hasWalk && hasCurb) {
-        const { sqft, shared } = findSqftForSurface(text, /\b(walkway|curb)\b/, mentions, sharedSingleSqft);
-        if (sqft > 0) {
-          const price = Math.max(55, Math.round(sqft * 0.20));
-          const sharedTag = shared ? " shared est." : "";
-          out.push({
-            name: "Walkway & Curb",
-            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.20/sq ft path & curb rate)`,
-            price
-          });
-        } else {
-          out.push({ name: "Walkway & Curb", note: "Combined path & curb rate", price: 55 });
-        }
-      } else if (hasWalk) {
-        const { sqft, shared } = findSqftForSurface(text, /\b(walkway)\b/, mentions, sharedSingleSqft);
-        if (sqft > 0) {
-          const price = Math.max(35, Math.round(sqft * 0.20));
-          const sharedTag = shared ? " shared est." : "";
-          out.push({
-            name: "Walkway",
-            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.20/sq ft walkway rate)`,
-            price
-          });
-        } else {
-          out.push({ name: "Walkway", note: "Standard walkway rate", price: 35 });
-        }
-      } else if (hasCurb) {
-        const { sqft, shared } = findSqftForSurface(text, /\b(curb)\b/, mentions, sharedSingleSqft);
-        if (sqft > 0) {
-          const price = Math.max(30, Math.round(sqft * 0.20));
-          const sharedTag = shared ? " shared est." : "";
-          out.push({
-            name: "Curb",
-            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.20/sq ft curb rate)`,
-            price
-          });
-        } else {
-          out.push({ name: "Curb", note: "Curb line wash rate", price: 30 });
-        }
-      }
-
-      if (hasPeaGravel) {
-        const { sqft, shared } = findSqftForSurface(text, /\b(pea_gravel)\b/, mentions, sharedSingleSqft);
-        if (sqft > 0) {
-          const price = Math.max(65, Math.round(sqft * 0.16));
-          const sharedTag = shared ? " shared est." : "";
-          out.push({
-            name: "Pea Gravel Area / Border",
-            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.16/sq ft low-pressure rinse; avoid blasting stone)`,
-            price
-          });
-        } else {
-          out.push({
-            name: "Pea Gravel Area / Border",
-            note: "Low-pressure rinse / edge cleanup (avoid blasting loose stone)",
-            price: 65
-          });
-        }
-      }
-
-      if (hasPoolDeck) {
-        const { sqft, shared } = findSqftForSurface(text, /\b(pool_deck)\b/, mentions, sharedSingleSqft);
-        if (sqft > 0) {
-          const price = Math.max(145, Math.round(sqft * 0.25));
-          const sharedTag = shared ? " shared est." : "";
-          out.push({
-            name: "Pool Deck",
-            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.25/sq ft pool deck rate)`,
-            price
-          });
-        } else {
-          out.push({ name: "Pool Deck", note: "Standard pool deck rate", price: 145 });
-        }
-      } else if (hasPatio) {
-        const { sqft, shared } = findSqftForSurface(text, /\b(patio)\b/, mentions, sharedSingleSqft);
-        if (sqft > 0) {
-          const price = Math.max(110, Math.round(sqft * 0.22));
-          const sharedTag = shared ? " shared est." : "";
-          out.push({
-            name: "Patio / Deck",
-            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.22/sq ft patio/deck rate)`,
-            price
-          });
-        } else {
-          out.push({ name: "Patio / Deck", note: "Standard patio/deck rate", price: 110 });
-        }
-      }
-
-      if (hasFence) {
-        const { sqft, shared } = findSqftForSurface(text, /\b(fence)\b/, mentions, sharedSingleSqft);
-        if (sqft > 0) {
-          const price = Math.max(155, Math.round(sqft * 0.30));
-          const sharedTag = shared ? " shared est." : "";
-          out.push({
-            name: "Fence Wash",
-            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.30/sq ft fence wash rate)`,
-            price
-          });
-        } else {
-          out.push({ name: "Fence Wash", note: "Standard fence wash rate", price: 155 });
-        }
-      }
-
-      if (hasTrimSoffit) {
-        const { sqft, shared } = findSqftForSurface(text, /\b(trim_soffit)\b/, mentions, sharedSingleSqft);
-        const sharedTag = shared ? " shared est." : "";
-        const price = sqft > 0 ? Math.max(85, Math.round(sqft * 0.18)) : 95;
-        const note = sqft > 0
-          ? `~${sqft.toLocaleString()} sq ft${sharedTag} ($0.18/sq ft soffit/fascia/trim rate)`
-          : "Soffit, fascia, eaves, & trim wash rate";
-        out.push({
-          name: "Trim / Soffit & Fascia",
-          note,
-          price
-        });
-      }
-
-      if (hasMetalRoof || hasTileRoof || hasRoof) {
-        const roofRegex = hasMetalRoof ? /\b(metal_roof)\b/ : (hasTileRoof ? /\b(tile_roof)\b/ : /\b(roof)\b/);
-        const label = hasMetalRoof ? "Metal Roof Wash" : (hasTileRoof ? "Tile Roof Soft Wash" : "Roof Soft Wash");
-        const baseMin = hasMetalRoof ? 310 : (hasTileRoof ? 360 : 325);
-        const rate = hasMetalRoof ? 0.25 : (hasTileRoof ? 0.32 : 0.28);
-        const flatDefault = hasMetalRoof ? 310 : (hasTileRoof ? 360 : 325);
-        const { sqft, shared } = findSqftForSurface(text, roofRegex, mentions, sharedSingleSqft);
-        if (sqft > 0) {
-          const price = Math.max(baseMin, Math.round(sqft * rate));
-          const sharedTag = shared ? " shared est." : "";
-          out.push({
-            name: label,
-            note: `~${sqft.toLocaleString()} sq ft${sharedTag} ($${rate.toFixed(2)}/sq ft roof rate)`,
-            price
-          });
-        } else {
-          out.push({ name: label, note: "Standard roof treatment rate", price: flatDefault });
-        }
-      }
-
-      return out;
-    }
-
-    function renderQuote() {
-      syncTierButtons();
-      syncAdjButtons();
-
-      if (!items.length) {
-        quoteItems.innerHTML = `<div class="empty-state">Speak or describe the job to build a quote.</div>`;
-        totalAmt.textContent = "—";
-        bundleSummary.textContent = "Bundle Discount: 0% (add 2+ items for 10%–20% bundle savings)";
-        bundleSavingsBadge.textContent = "Saved: $0";
-        return;
-      }
-
-      const { bundleRate, bundleDiscountAmt, finalTotal, totalSaved } = getQuoteTotals();
-      const pctLabel = Math.round(bundleRate * 100);
-      bundleSummary.textContent = pctLabel > 0
-        ? `Bundle Discount: ${pctLabel}% off (${items.length} items, ${tierMult.toFixed(2)}x tier) = -$${bundleDiscountAmt}`
-        : `Bundle Discount: 0% (${items.length} item, ${tierMult.toFixed(2)}x tier — add 2+ for 10%–20% off)`;
-      bundleSavingsBadge.textContent = `Saved: $${totalSaved}`;
-
-      quoteItems.innerHTML = items.map((it, idx) => {
-        const displayItemPrice = Math.round(it.price * tierMult);
-        return `
-          <div class="line-item">
-            <div class="line-title">
-              ${it.name}
-              <span class="line-sub">${it.note} (Starter $${it.price})</span>
-            </div>
-            <div class="line-price">$${displayItemPrice}</div>
-            <button type="button" class="rm-btn" data-idx="${idx}">Remove</button>
+      <div class="device">
+        <div class="wand-stage" id="wandStage">
+          <canvas id="sprayCanvas" aria-hidden="true"></canvas>
+          <div class="stage-shade"></div>
+          <div class="demo-total">
+            <div class="lbl">Estimated total</div>
+            <div class="amt dim" id="demoAmt">$0</div>
+            <div class="chips" id="demoChips"></div>
           </div>
-        `;
-      }).join("");
+          <div class="caption" id="demoCaption"></div>
+          <div class="stage-badge"><span class="dot"></span><span id="stageBadgeText">Tap the wand &amp; talk</span></div>
+          <div class="toast" id="demoToast">✓ Quote texted to customer</div>
+          <button type="button" class="wand-btn" id="wandBtn" aria-pressed="false" aria-label="Open Wash Pro Quote">
+            <span class="wand-ring"></span><span class="wand-ring r2"></span>
+        <svg class="wand-svg" viewBox="0 0 200 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="wSteel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f8fafc" /><stop offset=".45" stop-color="#94a3b8" /><stop offset="1" stop-color="#334155" />
+            </linearGradient>
+            <linearGradient id="wGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff59a" /><stop offset=".5" stop-color="#ffd400" /><stop offset="1" stop-color="#a16207" />
+            </linearGradient>
+            <linearGradient id="wBrass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fde68a" /><stop offset="1" stop-color="#92400e" />
+            </linearGradient>
+          </defs>
+          <g id="wandAim" transform="rotate(-24 46 74)">
+            <path d="M44 98 C40 116, 14 122, -18 114" fill="none" stroke="#0a0a0a" stroke-width="8" stroke-linecap="round" />
+            <path d="M44 98 C40 116, 14 122, -18 114" fill="none" stroke="#3f3f46" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 6" />
+            <rect x="38" y="92" width="12" height="9" rx="2" fill="url(#wBrass)" />
+            <path d="M30 60 L84 60 Q90 60 90 66 L90 72 Q90 76 84 76 L56 76 L50 96 L34 96 Q30 96 31 91 L36 74 Q28 72 28 66 Q28 60 30 60 Z" fill="url(#wGold)" stroke="#0a0a0a" stroke-width="2" />
+            <path d="M36 78 L48 78" stroke="#0a0a0a" stroke-width="2" />
+            <path d="M56 76 Q60 92 50 96" fill="none" stroke="#0a0a0a" stroke-width="3" />
+            <path id="wandTrigger" d="M58 76 Q62 84 57 90" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" />
+            <text x="58" y="71.5" text-anchor="middle" font-size="9" font-weight="900" fill="#0a0a0a" font-family="system-ui,sans-serif">PRO</text>
+            <rect x="88" y="64" width="12" height="8" rx="1.5" fill="url(#wBrass)" />
+            <rect x="98" y="65.5" width="88" height="5" rx="2.5" fill="url(#wSteel)" />
+            <rect x="112" y="62.5" width="26" height="11" rx="3" fill="#0a0a0a" />
+            <path d="M115 63 L115 73 M120 63 L120 73 M125 63 L125 73 M130 63 L130 73 M135 63 L135 73" stroke="#27272a" stroke-width="1.5" />
+            <rect x="184" y="63" width="9" height="10" rx="1.5" fill="url(#wBrass)" />
+            <path d="M193 64.5 L200 66 L200 70 L193 71.5 Z" fill="#2bff88" stroke="#052e16" stroke-width="1" />
+            <circle id="wandNozzle" cx="201" cy="68" r="1" fill="none" />
+          </g>
+        </svg>
+          </button>
+        </div>
+        <div class="demo-note">Live demo. The water only runs while you're talking.</div>
+      </div>
+    </div>
+  </header>
 
-      totalAmt.textContent = `$${finalTotal}`;
-    }
+  <section id="demo">
+    <div class="wrap">
+      <div class="kicker reveal">Watch it work</div>
+      <h2 class="reveal">Measure. Talk. <span class="y">Booked.</span></h2>
+      <p class="sub reveal">One minute, start to finish: a whole property measured from the sky, the job talked out in plain slang, the price built, texted, approved, and the truck on the way. Sound on.</p>
+      <div class="demo-frame reveal">
+        <iframe src="/demo/?embed=1" title="Wash Pro Quote 1-minute demo" loading="lazy" allow="autoplay; fullscreen"></iframe>
+      </div>
+      <div class="demo-share">
+        <a class="btn btn-ghost" href="/demo/" target="_blank" rel="noopener">⤢ Full screen</a>
+        <button type="button" class="btn btn-ghost" id="shareDemo">↗ Share this demo</button>
+      </div>
+    </div>
+  </section>
 
-    function runEstimate() {
-      const text = scopeBox.value.trim();
-      finalBuf = text;
-      keepScopeVisible();
-      updateChemTip(text);
-      if (!text) {
-        items = [];
-        adj = 0;
-        renderQuote();
-        setFeedback("Type or speak a job first (for example: two-story home 25,000 square feet soft washed).", "warn");
-        scopeBox.focus();
-        return;
+  <section id="how">
+    <div class="wrap">
+      <div class="kicker reveal">How it works</div>
+      <h2 class="reveal">Three taps. <span class="y">Quote sent.</span></h2>
+      <p class="sub reveal">No forms and no typing out every line on a tiny keyboard. Quote the way you already talk to customers.</p>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg></div>
+          <h3>Tap the wand</h3>
+          <p>Hit the big yellow wand and start talking. The water hits the house as long as you're talking.</p>
+        </div>
+        <div class="step reveal">
+          <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <h3>Say it your way</h3>
+          <p>Slang, Spanish, "twenty by forty," "the crib's two stories." It picks out every surface and size and prices each one.</p>
+        </div>
+        <div class="step reveal">
+          <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></div>
+          <h3>Text the quote</h3>
+          <p>One tap sends a clean quote with a confirm link and, if you want, a live link so they can watch you roll up.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker reveal">Say it like this</div>
+      <h2 class="reveal">Real talk in. <span class="y">Real quote out.</span></h2>
+      <p class="sub reveal">These are real phrases run through the app's pricing as it ships today.</p>
+      <div class="say">
+        <div class="say-row reveal">
+          <div class="bubble"><span class="who">You say</span>"Yo, the crib is two stories, bout twenty-five hundred square feet. Hit the driveway too, two car."</div>
+          <div class="result">
+            <div class="line"><span>2-Story House Wash · 2,500 sq ft</span><span>$450</span></div>
+            <div class="line"><span>Driveway · 2-car</span><span>$145</span></div>
+            <div class="line tot"><span>Total with 10% bundle</span><span>$535</span></div>
+          </div>
+        </div>
+        <div class="say-row reveal">
+          <div class="bubble"><span class="who">Tú dices</span>"Lavar la casa de dos pisos, dos mil quinientos pies cuadrados, y la entrada de dos carros."</div>
+          <div class="result">
+            <div class="line"><span>Casa 2 pisos · 2,500 pies²</span><span>$450</span></div>
+            <div class="line"><span>Entrada de 2 carros</span><span>$145</span></div>
+            <div class="line tot"><span>Total con paquete 10%</span><span>$535</span></div>
+          </div>
+        </div>
+        <div class="say-row reveal">
+          <div class="bubble"><span class="who">You say</span>"Back patio's like twelve by twenty, and a hundred feet of fence."</div>
+          <div class="result">
+            <div class="line"><span>Patio · 240 sq ft</span><span>$110</span></div>
+            <div class="line"><span>Fence · 100 linear ft</span><span>$165</span></div>
+            <div class="line tot"><span>Total with 10% bundle</span><span>$247</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="kicker reveal">Everything on the truck</div>
+      <h2 class="reveal">Built by a washer, <span class="y">for washers.</span></h2>
+      <p class="sub reveal">Every button is big enough to hit with wet gloves on.</p>
+      <div class="features">
+        <div class="feat reveal"><div class="ic">🗣️</div><h3>English &amp; Spanish</h3><p>Switch with one tap. Talk to the app in either one, and the quote comes out in the same language.</p></div>
+        <div class="feat reveal"><div class="ic">💵</div><h3>Prices that add up</h3><p>Every number comes from a set price sheet, not a guess. Houses, roofs, concrete, fences, gutters, pool decks.</p></div>
+        <div class="feat reveal"><div class="ic">🛰️</div><h3>Measure from the sky</h3><p>Pull up the satellite map, tap the corners and get the square footage without walking it.</p></div>
+        <div class="feat reveal"><div class="ic">📦</div><h3>Bundle deals that close</h3><p>Multi-job discounts kick in on their own, plus quick knock-offs when you need to win the job on the spot.</p></div>
+        <div class="feat reveal"><div class="ic">📍</div><h3>Live tracking link</h3><p>Add your SeeMyDriver link and every quote tells the customer they can watch you pull up.</p></div>
+        <div class="feat reveal"><div class="ic">📊</div><h3>Today's money</h3><p>Every quote you send is logged with time and total. Export it or share your day in one tap.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="kicker reveal">Pricing</div>
+      <h2 class="reveal">Try it free <span class="y">for 14 days.</span></h2>
+      <p class="sub reveal">14 days free on either plan. Live tracking and branding turn on when your trial ends and your plan starts. One extra job a month pays for it, and you can cancel any time.</p>
+      <p class="cancel-note" id="cancelNote">No worries, checkout was cancelled and you weren't charged. Start your trial whenever you're ready.</p>
+      <div class="plans">
+        <div class="plan pro reveal">
+          <span class="tag">Most popular</span>
+          <h3>Wash Pro Quote</h3>
+          <div class="price">$29<small> /month</small></div>
+          <div class="trial">14 days free, then $29/mo. Cancel anytime.</div>
+          <ul>
+            <li>Voice quotes in English &amp; Spanish</li>
+            <li>Houses, roofs, concrete, fences, gutters, pool decks</li>
+            <li>Measure from the satellite map</li>
+            <li>Bundle deals &amp; quick discounts</li>
+            <li>Text quotes with a confirm link</li>
+            <li>SeeMyDriver live tracking included. Customers watch you pull up. Unlocks when you subscribe.</li>
+            <li>Your business name on a beautiful customer quote page</li>
+            <li>Daily quote log &amp; export</li>
+          </ul>
+          <!-- Wash Pro Quote Subscription CTA -->
+          <section id="wash-pro-trial">
+            <button id="start-trial-btn" type="button" class="btn btn-yellow checkout-btn" data-plan="pro">Start 14-Day Free Trial ($29/mo)</button>
+            <p id="checkout-status" class="checkout-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+        <div class="plan reveal">
+          <h3>Your Brand</h3>
+          <div class="price">$39<small> /month</small></div>
+          <div class="trial">14 days free, then $39/mo. Just $10 more.</div>
+          <ul>
+            <li>Everything in Wash Pro Quote</li>
+            <li>Your name, logo &amp; colors on the app</li>
+            <li>Your brand on the tracking page your customers see</li>
+            <li>Set up for you by the guy who built it</li>
+          </ul>
+          <button type="button" class="btn btn-ghost checkout-btn" data-plan="brand">Start 14-Day Free Trial ($39/mo)</button>
+          <p class="checkout-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="install reveal">
+        <div class="install-grid">
+          <div>
+            <div class="kicker">Get the app</div>
+            <h2>Start your <span class="y">14 days free.</span></h2>
+            <p class="sub" style="margin-bottom:22px;">Install it now and use everything free for 14 days. There's no app store. It goes on your home screen and opens full screen like any other app.</p>
+            <div class="cta-row">
+              <button type="button" class="btn btn-yellow dl-btn" id="installBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+                Install Wash Pro Quote
+              </button>
+              <a class="btn btn-ghost" href="/app/">Open in browser</a>
+            </div>
+            <div class="install-msg" id="installMsg"></div>
+          </div>
+          <div class="how">
+            <div><b>Android:</b> tap <b>Install</b>. If no box pops up, open the Chrome menu (⋮) and choose <b>Install app</b>.</div>
+            <div><b>iPhone:</b> open this page in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>.</div>
+            <div><b>Computer:</b> click the install icon at the right end of the address bar.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="dl-bar" id="dlBar"><button type="button" class="btn btn-yellow dl-btn" id="barInstall"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> Download Wash Pro Quote · 14 days free</button></div>
+
+  <footer>
+    <div class="wrap foot">
+      <div class="maker-small">Built by Julius Jones · Systems Architect</div>
+      <div class="fine">© <span id="yr"></span> Wash Pro Quote. Quotes are estimates. Always confirm on site.</div>
+    </div>
+  </footer>
+
+  <script>
+    let lang = "en";
+    /* ========== WAND FX: water sprays the house only while you talk ========== */
+    const WandFX = (() => {
+      const stage = document.getElementById("wandStage");
+      const cv = document.getElementById("sprayCanvas");
+      const nozzleEl = document.getElementById("wandNozzle");
+      const aimEl = document.getElementById("wandAim");
+      const badgeText = document.getElementById("stageBadgeText");
+      if (!stage || !cv || !cv.getContext) {
+        return { setLive() {}, voice() {}, typed() {}, resetDirt() {}, refreshText() {} };
+      }
+      const ctx = cv.getContext("2d");
+      const bg = document.createElement("canvas");
+      const bctx = bg.getContext("2d");
+      const dirt = document.createElement("canvas");
+      const dctx = dirt.getContext("2d");
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let W = 0, H = 0, DPR = 1;
+      let house = null;
+      let nozzle = { x: 0, y: 0 };
+      let pivot = { x: 0, y: 0 };
+      let particles = [];
+      let drops = [];
+      let intensity = 0;
+      let sweep = 0;
+      let aim = 0;
+      let live = false;
+      let lastVoice = 0;
+      let typingUntil = 0;
+      let hits = 0;
+      let rafId = 0;
+      let lastT = 0;
+      let seed = 7;
+
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const BASE_ROT = -24;
+
+      function textFor(state) {
+        const es = typeof lang !== "undefined" && lang === "es";
+        if (state === "spray") return es ? "Lavando — sigue hablando" : "Spraying — keep talking";
+        if (state === "live") return es ? "Escuchando — habla" : "Listening — talk";
+        return es ? "Toca la pistola y habla" : "Tap the wand & talk";
       }
 
-      const parsed = parseScope(text);
-      if (!parsed.length) {
-        items = [];
-        adj = 0;
-        renderQuote();
-        setFeedback("No wash surfaces matched yet—try words like building, house, driveway, walkway, curb, pea gravel, patio, pool deck, fence, or roof.", "warn");
-        return;
+      function layout() {
+        const r = stage.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        W = r.width; H = r.height;
+        DPR = Math.min(2, window.devicePixelRatio || 1);
+        [cv, bg, dirt].forEach((c) => { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
+        [ctx, bctx, dctx].forEach((c) => c.setTransform(DPR, 0, 0, DPR, 0, 0));
+
+        const ground = H * 0.8;
+        const hx = Math.max(W * 0.36, W - Math.min(W * 0.6, 300) - 10);
+        const hw = W - hx - Math.max(10, W * 0.04);
+        const wallH = Math.min(H * 0.5, hw * 0.78);
+        house = { x: hx, w: hw, y: ground - wallH, h: wallH, ground, storyH: wallH / 2 };
+        measure();
+        drawBackground();
+        makeDirt();
+        render();
       }
 
-      items = parsed;
-      renderQuote();
-      setFeedback(`Estimated ${parsed.length} item${parsed.length > 1 ? "s" : ""} from text.`, "ok");
-    }
-
-    estimateBtn.addEventListener("click", runEstimate);
-
-    tierButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        tierMult = Number(btn.dataset.mult) || 1;
-        renderQuote();
-      });
-    });
-
-    document.querySelectorAll(".quick-pill[data-add]").forEach((pill) => {
-      pill.addEventListener("click", () => {
-        const addPhrase = pill.dataset.add;
-        scopeBox.value = scopeBox.value.trim()
-          ? `${scopeBox.value.trim()}, ${addPhrase}`
-          : addPhrase;
-        finalBuf = scopeBox.value;
-        keepScopeVisible();
-        runEstimate();
-      });
-    });
-
-    scopeBox.addEventListener("input", () => {
-      finalBuf = scopeBox.value;
-      keepScopeVisible();
-    });
-
-    scopeBox.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        runEstimate();
+      function measure() {
+        const sr = stage.getBoundingClientRect();
+        const nr = nozzleEl.getBoundingClientRect();
+        nozzle = { x: nr.left + nr.width / 2 - sr.left, y: nr.top + nr.height / 2 - sr.top };
+        const br = document.getElementById("wandBtn").getBoundingClientRect();
+        pivot = { x: br.left + br.width * 0.4 - sr.left, y: br.top + br.height * 0.62 - sr.top };
       }
-    });
 
-    quoteItems.addEventListener("click", (e) => {
-      if (e.target.classList.contains("rm-btn")) {
-        items.splice(Number(e.target.dataset.idx), 1);
-        if (!items.length) adj = 0;
-        renderQuote();
-      }
-    });
+      function drawBackground() {
+        const c = bctx;
+        const h = house;
+        c.clearRect(0, 0, W, H);
+        // sunset sky
+        const sky = c.createLinearGradient(0, 0, 0, h.ground);
+        sky.addColorStop(0, "#071326");
+        sky.addColorStop(0.45, "#16325c");
+        sky.addColorStop(0.78, "#9a3412");
+        sky.addColorStop(1, "#f97316");
+        c.fillStyle = sky;
+        c.fillRect(0, 0, W, h.ground);
+        const sunX = W * 0.22, sunY = h.ground - H * 0.16;
+        const glow = c.createRadialGradient(sunX, sunY, 4, sunX, sunY, W * 0.5);
+        glow.addColorStop(0, "rgba(254,240,138,0.9)");
+        glow.addColorStop(0.25, "rgba(251,146,60,0.45)");
+        glow.addColorStop(1, "rgba(251,146,60,0)");
+        c.fillStyle = glow;
+        c.fillRect(0, 0, W, h.ground);
+        c.fillStyle = "#fde047";
+        c.beginPath(); c.arc(sunX, sunY, Math.max(14, W * 0.05), 0, Math.PI * 2); c.fill();
+        // stars
+        seed = 11;
+        c.fillStyle = "rgba(255,255,255,0.7)";
+        for (let i = 0; i < 26; i++) c.fillRect(rnd() * W, rnd() * H * 0.3, 1.2, 1.2);
+        // tree line
+        c.fillStyle = "#0b1a12";
+        c.beginPath();
+        c.moveTo(0, h.ground);
+        for (let x = 0; x <= W; x += 10) c.lineTo(x, h.ground - 14 - Math.abs(Math.sin(x * 0.07)) * 16 - rnd() * 10);
+        c.lineTo(W, h.ground); c.closePath(); c.fill();
+        // lawn
+        const lawn = c.createLinearGradient(0, h.ground, 0, H);
+        lawn.addColorStop(0, "#1f4d2b");
+        lawn.addColorStop(1, "#0c2214");
+        c.fillStyle = lawn;
+        c.fillRect(0, h.ground, W, H - h.ground);
+        // driveway
+        c.fillStyle = "#5b6470";
+        c.beginPath();
+        c.moveTo(h.x + h.w * 0.58, h.ground);
+        c.lineTo(h.x + h.w * 0.94, h.ground);
+        c.lineTo(Math.min(W, h.x + h.w * 1.08), H);
+        c.lineTo(h.x + h.w * 0.42, H);
+        c.closePath(); c.fill();
 
-    adjButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (!items.length) {
-          setFeedback("Add a job first before applying a price adjustment.", "warn");
-          return;
+        // roof (dark shingles)
+        const roofTop = h.y - h.w * 0.3;
+        c.fillStyle = "#1c1917";
+        c.beginPath();
+        c.moveTo(h.x - h.w * 0.06, h.y + 2);
+        c.lineTo(h.x + h.w * 0.5, roofTop);
+        c.lineTo(h.x + h.w * 1.06, h.y + 2);
+        c.closePath(); c.fill();
+        c.strokeStyle = "rgba(255,255,255,0.06)";
+        c.lineWidth = 1;
+        for (let k = 1; k < 6; k++) {
+          const yy = roofTop + (h.y - roofTop) * (k / 6);
+          const half = (h.w * 0.56) * (k / 6);
+          c.beginPath(); c.moveTo(h.x + h.w * 0.5 - half, yy); c.lineTo(h.x + h.w * 0.5 + half, yy); c.stroke();
         }
-        const delta = Number(btn.dataset.adj);
-        adj = adj === delta ? 0 : adj + delta;
-        renderQuote();
-      });
-    });
-
-    clearAdjBtn.addEventListener("click", () => {
-      adj = 0;
-      renderQuote();
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      items = [];
-      adj = 0;
-      tierMult = 1;
-      finalBuf = "";
-      scopeBox.value = "";
-      shareCard.classList.remove("show");
-      setFeedback("");
-      updateChemTip("");
-      renderQuote();
-    });
-
-    let mapObj = null;
-    let mapPoly = null;
-    let mapMarkers = [];
-    let pinPoints = [];
-    let measuredSqft = 0;
-
-    const mapToggleBtn = document.getElementById("mapToggleBtn");
-    const mapPanel = document.getElementById("mapPanel");
-    const mapReadout = document.getElementById("mapReadout");
-
-    function computePolygonMetrics(pts) {
-      if (pts.length < 2) return { areaSqft: 0, perimFt: 0 };
-      const lat0 = pts[0].lat * Math.PI / 180;
-      const mPerDegLat = 111132.92 - 559.82 * Math.cos(2 * lat0) + 1.175 * Math.cos(4 * lat0);
-      const mPerDegLng = 111412.84 * Math.cos(lat0) - 93.5 * Math.cos(3 * lat0);
-
-      const xy = pts.map((p) => ({
-        x: (p.lng - pts[0].lng) * mPerDegLng,
-        y: (p.lat - pts[0].lat) * mPerDegLat
-      }));
-
-      let perimM = 0;
-      for (let i = 1; i < xy.length; i++) {
-        perimM += Math.hypot(xy[i].x - xy[i - 1].x, xy[i].y - xy[i - 1].y);
-      }
-      if (xy.length >= 3) {
-        perimM += Math.hypot(xy[0].x - xy[xy.length - 1].x, xy[0].y - xy[xy.length - 1].y);
-      }
-
-      let areaM2 = 0;
-      if (xy.length >= 3) {
-        let twiceArea = 0;
-        for (let i = 0; i < xy.length; i++) {
-          const j = (i + 1) % xy.length;
-          twiceArea += xy[i].x * xy[j].y - xy[j].x * xy[i].y;
+        // walls (clean siding)
+        const wall = c.createLinearGradient(h.x, h.y, h.x + h.w, h.y + h.h);
+        wall.addColorStop(0, "#f5f5f4");
+        wall.addColorStop(1, "#d6d3d1");
+        c.fillStyle = wall;
+        c.fillRect(h.x, h.y, h.w, h.h);
+        // sunset tint on the wall
+        c.fillStyle = "rgba(251,146,60,0.12)";
+        c.fillRect(h.x, h.y, h.w, h.h);
+        c.strokeStyle = "rgba(120,113,108,0.35)";
+        for (let y = h.y + 6; y < h.y + h.h; y += 6) {
+          c.beginPath(); c.moveTo(h.x, y); c.lineTo(h.x + h.w, y); c.stroke();
         }
-        areaM2 = Math.abs(twiceArea) * 0.5;
+        // floor band between stories
+        c.fillStyle = "#e7e5e4";
+        c.fillRect(h.x, h.y + h.storyH - 2, h.w, 4);
+        // windows with warm light
+        const win = (wx, wy, ww, wh) => {
+          c.fillStyle = "#1c1917"; c.fillRect(wx - 2, wy - 2, ww + 4, wh + 4);
+          const g = c.createLinearGradient(wx, wy, wx, wy + wh);
+          g.addColorStop(0, "#fde68a"); g.addColorStop(1, "#f59e0b");
+          c.fillStyle = g; c.fillRect(wx, wy, ww, wh);
+          c.fillStyle = "#1c1917"; c.fillRect(wx + ww / 2 - 1, wy, 2, wh); c.fillRect(wx, wy + wh / 2 - 1, ww, 2);
+        };
+        const ww = h.w * 0.16, wh = h.storyH * 0.42;
+        win(h.x + h.w * 0.12, h.y + h.storyH * 0.28, ww, wh);
+        win(h.x + h.w * 0.42, h.y + h.storyH * 0.28, ww, wh);
+        win(h.x + h.w * 0.72, h.y + h.storyH * 0.28, ww, wh);
+        win(h.x + h.w * 0.12, h.y + h.storyH * 1.28, ww, wh);
+        // garage door
+        c.fillStyle = "#e7e5e4";
+        const gx = h.x + h.w * 0.56, gw = h.w * 0.36, gy = h.y + h.storyH * 1.22, gh = h.h - h.storyH * 1.22;
+        c.fillRect(gx, gy, gw, gh);
+        c.strokeStyle = "rgba(87,83,78,0.5)";
+        for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(gx, gy + gh * k / 4); c.lineTo(gx + gw, gy + gh * k / 4); c.stroke(); }
+        c.strokeRect(gx, gy, gw, gh);
+        // front door
+        c.fillStyle = "#1c1917";
+        c.fillRect(h.x + h.w * 0.37, h.y + h.storyH * 1.3, h.w * 0.11, h.h - h.storyH * 1.3);
+        c.fillStyle = "#facc15";
+        c.beginPath(); c.arc(h.x + h.w * 0.455, h.y + h.storyH * 1.62, 1.6, 0, Math.PI * 2); c.fill();
+        // shadow under the house
+        c.fillStyle = "rgba(0,0,0,0.25)";
+        c.fillRect(h.x - 4, h.ground - 2, h.w + 8, 4);
       }
 
-      return {
-        areaSqft: Math.round(areaM2 * 10.7639),
-        perimFt: Math.round(perimM * 3.28084)
-      };
-    }
-
-    function redrawPins() {
-      if (!mapObj) return;
-      mapMarkers.forEach((m) => mapObj.removeLayer(m));
-      mapMarkers = [];
-      if (mapPoly) {
-        mapObj.removeLayer(mapPoly);
-        mapPoly = null;
-      }
-
-      pinPoints.forEach((pt, i) => {
-        const m = L.circleMarker([pt.lat, pt.lng], {
-          radius: 6,
-          color: "#ffffff",
-          weight: 2,
-          fillColor: "#38bdf8",
-          fillOpacity: 1
-        }).addTo(mapObj).bindTooltip(`${i + 1}`, { permanent: false });
-        mapMarkers.push(m);
-      });
-
-      if (pinPoints.length >= 3) {
-        mapPoly = L.polygon(pinPoints.map((p) => [p.lat, p.lng]), {
-          color: "#22c55e",
-          weight: 2,
-          fillColor: "#22c55e",
-          fillOpacity: 0.22
-        }).addTo(mapObj);
-      }
-
-      const { areaSqft, perimFt } = computePolygonMetrics(pinPoints);
-      measuredSqft = areaSqft;
-      if (!pinPoints.length) {
-        mapReadout.textContent = "Tap the satellite map to drop pins around a building, driveway, fence, or patio (3+ pins measures sq ft).";
-      } else if (pinPoints.length < 3) {
-        mapReadout.textContent = `Pins placed: ${pinPoints.length} (~${perimFt.toLocaleString()} ft edge so far). Tap at least 3 points for area.`;
-      } else {
-        mapReadout.textContent = `Approx. area: ${areaSqft.toLocaleString()} sq ft (${perimFt.toLocaleString()} ft around pins — rough overhead estimate).`;
-      }
-    }
-
-    function initSkyMap() {
-      if (mapObj || typeof L === "undefined") return;
-      mapObj = L.map("skyMap", { zoomControl: true }).setView([29.999, -95.262], 17);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-        maxZoom: 20,
-        attribution: "Imagery © Esri"
-      }).addTo(mapObj);
-
-      mapObj.on("click", (e) => {
-        pinPoints.push({ lat: e.latlng.lat, lng: e.latlng.lng });
-        redrawPins();
-      });
-    }
-
-    mapToggleBtn.addEventListener("click", () => {
-      const nextOpen = !mapPanel.classList.contains("open");
-      mapPanel.classList.toggle("open", nextOpen);
-      mapToggleBtn.setAttribute("aria-expanded", String(nextOpen));
-      if (nextOpen) {
-        initSkyMap();
-        setTimeout(() => { if (mapObj) mapObj.invalidateSize(); }, 80);
-      }
-    });
-
-    document.getElementById("undoPinBtn").addEventListener("click", () => {
-      pinPoints.pop();
-      redrawPins();
-    });
-
-    document.getElementById("clearPinsBtn").addEventListener("click", () => {
-      pinPoints = [];
-      measuredSqft = 0;
-      redrawPins();
-    });
-
-    document.getElementById("myLocBtn").addEventListener("click", () => {
-      if (!navigator.geolocation || !mapObj) return;
-      navigator.geolocation.getCurrentPosition((pos) => {
-        mapObj.setView([pos.coords.latitude, pos.coords.longitude], 19);
-      }, () => {
-        setFeedback("Location permission blocked—search an address or pan the map.", "warn");
-      });
-    });
-
-    document.getElementById("findAddrBtn").addEventListener("click", async () => {
-      const q = document.getElementById("mapAddrInput").value.trim();
-      if (!q || !mapObj) return;
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
-        const data = await res.json();
-        if (data && data[0]) {
-          mapObj.setView([Number(data[0].lat), Number(data[0].lon)], 19);
-        } else {
-          setFeedback("Address not found on map—pan manually or try ZIP code.", "warn");
+      function makeDirt() {
+        const h = house;
+        const c = dctx;
+        c.globalCompositeOperation = "source-over";
+        c.clearRect(0, 0, W, H);
+        c.save();
+        c.beginPath(); c.rect(h.x, h.y, h.w, h.h); c.clip();
+        seed = 1234 + Math.floor(Math.random() * 999);
+        c.fillStyle = "rgba(68,64,40,0.42)";
+        c.fillRect(h.x, h.y, h.w, h.h);
+        for (let i = 0; i < 90; i++) {
+          const x = h.x + rnd() * h.w, y = h.y + rnd() * h.h, r = 5 + rnd() * h.w * 0.09;
+          const g = c.createRadialGradient(x, y, 0, x, y, r);
+          const green = rnd() > 0.45;
+          g.addColorStop(0, green ? "rgba(52,83,30,0.55)" : "rgba(41,37,36,0.5)");
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = g;
+          c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
         }
-      } catch (_) {
-        setFeedback("Map search unavailable right now—pan or tap the map directly.", "warn");
+        // black streaks running down from the roofline
+        for (let i = 0; i < 26; i++) {
+          const x = h.x + rnd() * h.w, len = h.h * (0.15 + rnd() * 0.55), wd = 1.5 + rnd() * 3.5;
+          const g = c.createLinearGradient(0, h.y, 0, h.y + len);
+          g.addColorStop(0, "rgba(10,10,10,0.6)"); g.addColorStop(1, "rgba(10,10,10,0)");
+          c.fillStyle = g; c.fillRect(x, h.y, wd, len);
+        }
+        // green mildew along the bottom
+        const mg = c.createLinearGradient(0, h.ground - h.h * 0.3, 0, h.ground);
+        mg.addColorStop(0, "rgba(34,80,20,0)"); mg.addColorStop(1, "rgba(34,80,20,0.6)");
+        c.fillStyle = mg; c.fillRect(h.x, h.ground - h.h * 0.3, h.w, h.h * 0.3);
+        c.restore();
+        hits = 0;
       }
-    });
 
-    document.getElementById("useAreaBtn").addEventListener("click", () => {
-      if (measuredSqft < 10) {
-        setFeedback("Drop at least 3 pins around a surface on the map first.", "warn");
-        return;
+      function clean(x, y, r) {
+        const c = dctx;
+        c.save();
+        c.globalCompositeOperation = "destination-out";
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, "rgba(0,0,0,0.55)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g;
+        c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+        c.restore();
+        hits++;
       }
-      const addition = `${measuredSqft} sq ft`;
-      scopeBox.value = scopeBox.value.trim()
-        ? `${scopeBox.value.trim()}, ${addition}`
-        : `Building ${addition}`;
-      finalBuf = scopeBox.value;
-      keepScopeVisible();
-      runEstimate();
-    });
 
-    const DAILY_LOG_PREFIX = "washpro_daily_jobs_v1_";
-
-    function formatStamp(date = new Date()) {
-      const pad = (n) => String(n).padStart(2, "0");
-      const yyyy = date.getFullYear();
-      const mm = pad(date.getMonth() + 1);
-      const dd = pad(date.getDate());
-      const hh = pad(date.getHours());
-      const min = pad(date.getMinutes());
-      const ss = pad(date.getSeconds());
-      return {
-        dayKey: `${yyyy}-${mm}-${dd}`,
-        fileStamp: `${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}`,
-        readable: `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`
-      };
-    }
-
-    function getTodayJobs() {
-      const { dayKey } = formatStamp();
-      try {
-        return JSON.parse(localStorage.getItem(DAILY_LOG_PREFIX + dayKey) || "[]");
-      } catch (_) {
-        return [];
+      function currentTarget() {
+        const h = house;
+        const minX = Math.max(h.x + h.w * 0.05, nozzle.x + 26);
+        const maxX = h.x + h.w * 0.95;
+        // mow the wall: slow sweep across, fast sweep up and down
+        const u = (Math.sin(sweep * 0.32 - Math.PI / 2) + 1) / 2;
+        const v = (Math.sin(sweep * 2.4) + 1) / 2;
+        return { x: minX + (maxX - minX) * u, y: h.y + h.h * (0.06 + 0.88 * v) };
       }
-    }
 
-    function saveTodayJobs(list) {
-      const { dayKey } = formatStamp();
-      localStorage.setItem(DAILY_LOG_PREFIX + dayKey, JSON.stringify(list));
-      updateDailyLogMeta();
-    }
-
-    function recordQuoteToDailyLog(payload) {
-      const stamp = formatStamp();
-      const current = getTodayJobs();
-      current.push({
-        ...payload,
-        loggedAt: stamp.readable,
-        day: stamp.dayKey
-      });
-      saveTodayJobs(current);
-    }
-
-    function updateDailyLogMeta() {
-      const metaEl = document.getElementById("dailyLogMeta");
-      if (!metaEl) return;
-      const list = getTodayJobs();
-      const dayTotal = list.reduce((sum, q) => sum + (Number(q.total) || 0), 0);
-      metaEl.textContent = list.length
-        ? `${list.length} job${list.length > 1 ? "s" : ""} logged today • $${dayTotal} total`
-        : "0 jobs logged today";
-    }
-
-    function triggerDownload(content, filename, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function buildDailyCsv(list) {
-      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const rows = [
-        ["Logged Date & Time", "Quote ID", "Scope Items", "Adjustment ($)", "Total ($)"].map(esc).join(",")
-      ];
-      list.forEach((q) => {
-        const scopeSummary = (q.items || []).map((it) => `${it.name} ($${it.price})`).join(" | ");
-        rows.push([
-          q.loggedAt || "",
-          q.id || "",
-          scopeSummary,
-          Number(q.adjustment || 0),
-          Number(q.total || 0)
-        ].map(esc).join(","));
-      });
-      return rows.join("\n");
-    }
-
-    document.getElementById("exportCsvBtn")?.addEventListener("click", () => {
-      const list = getTodayJobs();
-      if (!list.length) {
-        setFeedback("No jobs logged today to export yet—create or send a quote first.", "warn");
-        return;
+      function talking(now) {
+        return (live && now - lastVoice < 750) || now < typingUntil;
       }
-      const { fileStamp } = formatStamp();
-      triggerDownload(buildDailyCsv(list), `wash-pro-jobs-${fileStamp}.csv`, "text/csv;charset=utf-8;");
-      setFeedback(`Exported CSV backup: wash-pro-jobs-${fileStamp}.csv`, "ok");
-    });
 
-    document.getElementById("exportJsonBtn")?.addEventListener("click", () => {
-      const list = getTodayJobs();
-      if (!list.length) {
-        setFeedback("No jobs logged today to back up yet—create or send a quote first.", "warn");
-        return;
-      }
-      const stamp = formatStamp();
-      const bundle = {
-        exportedAt: stamp.readable,
-        day: stamp.dayKey,
-        jobCount: list.length,
-        dayTotal: list.reduce((sum, q) => sum + (Number(q.total) || 0), 0),
-        jobs: list
-      };
-      triggerDownload(
-        JSON.stringify(bundle, null, 2),
-        `wash-pro-backup-${stamp.fileStamp}.json`,
-        "application/json;charset=utf-8;"
-      );
-      setFeedback(`Exported JSON backup: wash-pro-backup-${stamp.fileStamp}.json`, "ok");
-    });
+      function step(now) {
+        const dt = Math.min(0.05, (now - (lastT || now)) / 1000);
+        lastT = now;
+        const want = talking(now) ? 1 : 0;
+        intensity += (want - intensity) * Math.min(1, dt * (want ? 10 : 14));
+        if (intensity < 0.01) intensity = 0;
+        stage.classList.toggle("spraying", intensity > 0.3);
+        badgeText.textContent = textFor(intensity > 0.3 ? "spray" : (live ? "live" : "idle"));
 
-    document.getElementById("shareDayBtn")?.addEventListener("click", async () => {
-      const list = getTodayJobs();
-      if (!list.length) {
-        setFeedback("No jobs logged today to share yet.", "warn");
-        return;
-      }
-      const stamp = formatStamp();
-      const lines = list.map((q) => `• [${q.loggedAt}] ${q.id}: $${q.total} — ${(q.items || []).map((i) => i.name).join(", ")}`);
-      const summary = `Wash Pro Daily Jobs (${stamp.readable})\n` + lines.join("\n");
+        sweep += dt * (0.4 + intensity);
+        const tgt = currentTarget();
 
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: `Wash Pro Jobs ${stamp.dayKey}`,
-            text: summary
+        // aim the wand toward where the water is going
+        const desired = Math.atan2(tgt.y - pivot.y, tgt.x - pivot.x) * 180 / Math.PI;
+        const baseAng = Math.atan2(nozzle.y - pivot.y, nozzle.x - pivot.x) * 180 / Math.PI - aim;
+        const delta = Math.max(-16, Math.min(16, desired - baseAng));
+        const goal = intensity > 0.05 ? delta : 0;
+        aim += (goal - aim) * Math.min(1, dt * 6);
+        aimEl.setAttribute("transform", `rotate(${(BASE_ROT + aim).toFixed(2)} 46 74)`);
+        measure();
+
+        // emit water
+        const emit = intensity * (reduce ? 3 : 10);
+        let n = Math.floor(emit) + (Math.random() < emit % 1 ? 1 : 0);
+        while (n-- > 0) {
+          const spread = 10;
+          particles.push({
+            sx: nozzle.x, sy: nozzle.y,
+            tx: tgt.x + (Math.random() - 0.5) * spread * 2,
+            ty: tgt.y + (Math.random() - 0.5) * spread,
+            t: 0,
+            dur: 0.16 + Math.random() * 0.1,
+            sag: 4 + Math.random() * 10,
+            w: 1 + Math.random() * 1.6
           });
-          setFeedback("Daily job log shared.", "ok");
-          return;
-        } catch (_) {}
-      }
-
-      try { await navigator.clipboard.writeText(summary); } catch (_) {}
-      setFeedback("Daily timestamped job log copied to clipboard.", "ok");
-    });
-
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-
-    if (SR) {
-      recognition = new SR();
-      recognition.lang = "en-US";
-      recognition.interimResults = true;
-      recognition.continuous = true;
-
-      recognition.onstart = () => {
-        syncMicVisualState(true);
-        setFeedback("Listening — tap red Stop Mic or wand when done.");
-      };
-
-      recognition.onresult = (event) => {
-        let interim = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const chunk = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalBuf += (finalBuf ? " " : "") + chunk.trim();
-          } else {
-            interim += chunk;
+        }
+        for (const p of particles) {
+          p.t += dt / p.dur;
+          if (p.t >= 1 && !p.done) {
+            p.done = true;
+            const h = house;
+            if (p.tx > h.x && p.tx < h.x + h.w && p.ty > h.y && p.ty < h.y + h.h) {
+              clean(p.tx, p.ty, 7 + Math.random() * 7);
+            }
+            if (!reduce && Math.random() < 0.7) {
+              drops.push({ x: p.tx, y: p.ty, vx: -30 - Math.random() * 70, vy: -60 + Math.random() * 50, life: 0.5 + Math.random() * 0.4 });
+            }
           }
         }
-        const combined = [finalBuf, interim.trim()].filter(Boolean).join(" ").trim();
-        scopeBox.value = combined;
-        keepScopeVisible();
-        updateChemTip(combined);
-        if (combined) {
-          items = parseScope(combined);
-          renderQuote();
+        particles = particles.filter((p) => p.t < 1.08);
+        for (const d of drops) {
+          d.vy += 520 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt;
         }
-      };
+        drops = drops.filter((d) => d.life > 0 && d.y < H);
+        if (drops.length > 300) drops.splice(0, drops.length - 300);
+        render(tgt);
 
-      recognition.onerror = (event) => {
-        syncMicVisualState(false);
-        setFeedback(
-          event.error === "not-allowed"
-            ? "Microphone permission blocked—type in the box or tap Estimate From Text."
-            : "Mic paused—type in the box and tap Estimate From Text.",
-          "warn"
-        );
-      };
+        const busy = live || intensity > 0 || particles.length || drops.length || Math.abs(aim) > 0.2 || now < typingUntil;
+        if (busy) rafId = requestAnimationFrame(step);
+        else { rafId = 0; lastT = 0; stage.classList.remove("spraying"); badgeText.textContent = textFor("idle"); }
+      }
 
-      recognition.onend = () => {
-        syncMicVisualState(false);
-        if (scopeBox.value.trim()) {
-          runEstimate();
+      function pos(p, t) {
+        const tt = Math.min(1, t);
+        const mx = (p.sx + p.tx) / 2, my = (p.sy + p.ty) / 2 - p.sag;
+        const a = (1 - tt) * (1 - tt), b = 2 * (1 - tt) * tt, c2 = tt * tt;
+        return { x: a * p.sx + b * mx + c2 * p.tx, y: a * p.sy + b * my + c2 * p.ty };
+      }
+
+      function render(tgt) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(bg, 0, 0, W, H);
+        ctx.drawImage(dirt, 0, 0, W, H);
+
+        if (intensity > 0.02 && tgt) {
+          // solid core stream
+          const g = ctx.createLinearGradient(nozzle.x, nozzle.y, tgt.x, tgt.y);
+          g.addColorStop(0, `rgba(255,255,255,${0.95 * intensity})`);
+          g.addColorStop(1, `rgba(125,211,252,${0.55 * intensity})`);
+          ctx.strokeStyle = g;
+          ctx.lineCap = "round";
+          ctx.lineWidth = 3.2 * intensity;
+          ctx.beginPath();
+          ctx.moveTo(nozzle.x, nozzle.y);
+          ctx.quadraticCurveTo((nozzle.x + tgt.x) / 2, (nozzle.y + tgt.y) / 2 - 6, tgt.x, tgt.y);
+          ctx.stroke();
+          // fan mist
+          ctx.fillStyle = `rgba(186,230,253,${0.14 * intensity})`;
+          ctx.beginPath();
+          ctx.moveTo(nozzle.x, nozzle.y);
+          ctx.lineTo(tgt.x, tgt.y - 16);
+          ctx.lineTo(tgt.x, tgt.y + 16);
+          ctx.closePath(); ctx.fill();
+          // impact burst
+          const ig = ctx.createRadialGradient(tgt.x, tgt.y, 0, tgt.x, tgt.y, 22);
+          ig.addColorStop(0, `rgba(255,255,255,${0.85 * intensity})`);
+          ig.addColorStop(0.4, `rgba(186,230,253,${0.4 * intensity})`);
+          ig.addColorStop(1, "rgba(186,230,253,0)");
+          ctx.fillStyle = ig;
+          ctx.beginPath(); ctx.arc(tgt.x, tgt.y, 22, 0, Math.PI * 2); ctx.fill();
         }
-      };
-    } else {
-      micLabel.textContent = "Type below & tap Estimate From Text";
-    }
 
-    function toggleMic() {
-      if (!recognition) {
-        scopeBox.focus();
-        setFeedback("Type a job description and tap Estimate From Text.");
-        return;
-      }
-      if (listening) {
-        recognition.stop();
-        syncMicVisualState(false);
-      } else {
-        finalBuf = scopeBox.value.trim();
-        try {
-          syncMicVisualState(true);
-          recognition.start();
-        } catch (_) {
-          syncMicVisualState(false);
+        ctx.lineCap = "round";
+        for (const p of particles) {
+          const a = pos(p, Math.max(0, p.t - 0.12)), b = pos(p, p.t);
+          ctx.strokeStyle = `rgba(224,242,254,${0.85})`;
+          ctx.lineWidth = p.w;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(186,230,253,0.85)";
+        for (const d of drops) {
+          ctx.beginPath(); ctx.arc(d.x, d.y, 1.4, 0, Math.PI * 2); ctx.fill();
         }
       }
-    }
 
-    wandBtn.addEventListener("click", toggleMic);
-    micBtn.addEventListener("click", toggleMic);
-
-    document.getElementById("sendBtn").addEventListener("click", async () => {
-      if (!items.length) {
-        setFeedback("Estimate a job first before sending a quote.", "warn");
-        return;
+      function kick() {
+        if (!rafId) { lastT = 0; rafId = requestAnimationFrame(step); }
       }
-      const { finalTotal } = getQuoteTotals();
-      const payload = {
-        id: "Q-" + Math.floor(1000 + Math.random() * 9000),
-        items,
-        multiplier: tierMult,
-        adjustment: adj,
-        total: finalTotal
+
+      const ro = window.ResizeObserver ? new ResizeObserver(() => layout()) : null;
+      if (ro) ro.observe(stage); else window.addEventListener("resize", layout);
+      layout();
+
+      return {
+        setLive(on) {
+          live = Boolean(on);
+          stage.classList.toggle("live", live);
+          if (live) {
+            if (hits > 1400) makeDirt();
+            lastVoice = 0;
+            try { navigator.vibrate && navigator.vibrate(25); } catch (_) {}
+          }
+          kick();
+        },
+        voice() { lastVoice = performance.now(); kick(); },
+        typed() { typingUntil = performance.now() + 450; kick(); },
+        resetDirt() { makeDirt(); render(); },
+        refreshText() { badgeText.textContent = textFor(live ? "live" : "idle"); }
       };
-      recordQuoteToDailyLog(payload);
+    })();
 
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      const base = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
-      const link = `${base}confirm.html?q=${encodeURIComponent(encoded)}`;
 
-      try { await navigator.clipboard.writeText(link); } catch (_) {}
+    /* ===== Hero demo: scripted talk, spray, price climbing ===== */
+    (function demo() {
+      const amtEl = document.getElementById("demoAmt");
+      const chipsEl = document.getElementById("demoChips");
+      const capEl = document.getElementById("demoCaption");
+      const toast = document.getElementById("demoToast");
+      const wandBtn = document.getElementById("wandBtn");
+      const words = "yo this one's a two story, about twenty five hundred square feet... hit the driveway too, two car... and like a hundred feet of fence".split(" ");
+      // after word index -> chip + new total (real prices from the app, bundle applied)
+      const beats = { 9: ["2-Story House $450", 450], 15: ["2-Car Driveway $145", 535], 22: ["Fence 100 ft $165", 646] };
+      let shown = 0, raf = 0;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      function countTo(target) {
+        cancelAnimationFrame(raf);
+        const from = shown, t0 = performance.now();
+        amtEl.classList.remove("dim", "bump"); void amtEl.offsetWidth; amtEl.classList.add("bump");
+        const tick = (now) => {
+          const k = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - k, 3);
+          amtEl.textContent = "$" + Math.round(from + (target - from) * e).toLocaleString();
+          if (k < 1) raf = requestAnimationFrame(tick);
+        };
+        shown = target; raf = requestAnimationFrame(tick);
+      }
+      async function loop() {
+        while (true) {
+          shown = 0; amtEl.textContent = "$0"; amtEl.classList.add("dim"); chipsEl.innerHTML = ""; capEl.textContent = ""; capEl.classList.remove("show");
+          await sleep(1400);
+          wandBtn.setAttribute("aria-pressed", "true");
+          WandFX.setLive(true);
+          await sleep(500);
+          capEl.classList.add("show");
+          for (let i = 0; i < words.length; i++) {
+            const w = words[i];
+            const pause = /\.\.\.$/.test(w) ? 700 : 190 + Math.random() * 90;
+            const start = performance.now();
+            while (performance.now() - start < pause) { if (!/\.\.\.$/.test(w) || performance.now() - start < 200) WandFX.voice(); await sleep(120); }
+            const text = words.slice(0, i + 1).join(" ");
+            capEl.textContent = "“" + (text.length > 80 ? "…" + text.slice(-80) : text) + "”";
+            if (beats[i]) {
+              const chip = document.createElement("span"); chip.className = "chip"; chip.textContent = beats[i][0]; chipsEl.appendChild(chip);
+              countTo(beats[i][1]);
+            }
+          }
+          await sleep(900);
+          wandBtn.setAttribute("aria-pressed", "false");
+          WandFX.setLive(false);
+          capEl.classList.remove("show");
+          await sleep(500);
+          toast.classList.add("show");
+          await sleep(2200);
+          toast.classList.remove("show");
+          await sleep(1500);
+          WandFX.resetDirt();
+        }
+      }
+      wandBtn.addEventListener("click", () => { location.href = "/app/"; });
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { amtEl.textContent = "$646"; amtEl.classList.remove("dim"); return; }
+      loop();
+    })();
 
-      const msg = `Your wash quote is $${finalTotal}. Tap to confirm: ${link}`;
-      smsOut.href = `sms:?body=${encodeURIComponent(msg)}`;
-      shareCard.classList.add("show");
-      setFeedback("Quote logged & link ready to text.", "ok");
+    /* ===== Install ===== */
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    let deferredInstall = null;
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const msg = document.getElementById("installMsg");
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
+    window.addEventListener("appinstalled", () => { msg.textContent = "Installed. Look for Wash Pro on your home screen."; });
+    const waitForPrompt = (ms) => new Promise((res) => {
+      if (deferredInstall) return res(true);
+      const t0 = Date.now();
+      const iv = setInterval(() => { if (deferredInstall || Date.now() - t0 > ms) { clearInterval(iv); res(!!deferredInstall); } }, 100);
     });
+    async function doInstall() {
+      if (!deferredInstall && !isIos) { msg.textContent = "Getting it ready…"; await waitForPrompt(3000); msg.textContent = ""; }
+      if (deferredInstall) {
+        deferredInstall.prompt();
+        try { const r = await deferredInstall.userChoice; if (r.outcome === "accepted") msg.textContent = "Installed. Look for Wash Pro on your home screen."; } catch (_) {}
+        deferredInstall = null;
+        return;
+      }
+      if (window.matchMedia("(display-mode: standalone)").matches) { location.href = "/app/"; return; }
+      msg.scrollIntoView({ behavior: "smooth", block: "center" });
+      msg.textContent = isIos
+        ? "On iPhone: tap the Share button in Safari, then “Add to Home Screen.”"
+        : "Open your browser menu (⋮) and tap “Install app” or “Add to Home screen.”";
+    }
+    document.getElementById("installBtn").addEventListener("click", doInstall);
+    document.getElementById("heroInstall").addEventListener("click", (e) => { e.preventDefault(); doInstall(); });
+    document.getElementById("navInstall").addEventListener("click", doInstall);
+    document.getElementById("barInstall").addEventListener("click", doInstall);
+    // glow the buttons once the phone says it's ready to install
+    window.addEventListener("beforeinstallprompt", () => document.querySelectorAll(".dl-btn").forEach((b) => b.classList.add("ready")));
+    // bottom bar shows after you scroll past the top
+    const dlBar = document.getElementById("dlBar");
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (!standalone) window.addEventListener("scroll", () => dlBar.classList.toggle("show", window.scrollY > 420), { passive: true });
+    // already installed: buttons just open the app
+    if (window.matchMedia("(display-mode: standalone)").matches) {
+      ["installBtn", "heroInstall", "navInstall", "barInstall"].forEach((id) => { const b = document.getElementById(id); b.onclick = (ev) => { ev.preventDefault(); location.href = "/app/"; }; });
+    }
 
-    updateDailyLogMeta();
-    renderQuote();
+    /* ===== Stripe checkout (14-day free trial) ===== */
+    (function () {
+      // Pass your real logged-in user ID and email if your index page already has them
+      const currentUserId = (window.currentUser && window.currentUser.id) || "guest-user";
+      const currentUserEmail = (window.currentUser && window.currentUser.email) || "";
+      document.querySelectorAll(".checkout-btn").forEach((button) => {
+        const statusEl = button.parentElement.querySelector(".checkout-status");
+        button.addEventListener("click", async function () {
+          button.disabled = true;
+          const originalText = button.textContent;
+          button.textContent = "Redirecting to Stripe...";
+          if (statusEl) statusEl.textContent = "";
+          try {
+            const response = await fetch("/api/create-checkout-session", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ plan: button.dataset.plan || "pro", userId: currentUserId, email: currentUserEmail })
+            });
+            let data = {};
+            try { data = await response.json(); } catch (_) {}
+            if (!response.ok || !data.url) throw new Error(data.error || "Could not start checkout session.");
+            window.location.assign(data.url);
+          } catch (err) {
+            if (statusEl) statusEl.textContent = err.message || "Something went wrong starting checkout.";
+            button.disabled = false;
+            button.textContent = originalText;
+          }
+        });
+      });
+      if (/[?&]checkout=cancelled/.test(location.search)) document.getElementById("cancelNote").style.display = "block";
+    })();
+
+    /* ===== Scroll reveal ===== */
+    const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 }) : null;
+    document.querySelectorAll(".reveal").forEach((el) => io ? io.observe(el) : el.classList.add("in"));
+    document.getElementById("yr").textContent = new Date().getFullYear();
   </script>
+<script>
+  document.getElementById("shareDemo").addEventListener("click", async (e) => {
+    const url = new URL("/demo/", location.href).href;
+    const data = { title: "Wash Pro Quote", text: "Watch a pressure washer quote a whole property by voice. No typing.", url };
+    try {
+      if (navigator.share) { await navigator.share(data); return; }
+      await navigator.clipboard.writeText(url);
+      e.target.textContent = "✓ Link copied";
+    } catch (_) {
+      window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url), "_blank", "noopener");
+    }
+  });
+</script>
 </body>
 </html>
