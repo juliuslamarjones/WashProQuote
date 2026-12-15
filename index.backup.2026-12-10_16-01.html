@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060a11" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230ea5e9'/%3E%3Cpath d='M9 20l13-8' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Wash%20Pro%20Quote%22%2C%22short_name%22%3A%22WashQuote%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23060a11%22%2C%22theme_color%22%3A%22%23060a11%22%7D" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <title>Wash Pro Quote</title>
+  <style>
+    :root {
+      --bg: #060a11;
+      --card: #0d1522;
+      --card-elev: #132033;
+      --border: #20324b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --green-glow: rgba(34, 197, 94, 0.28);
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --red-glow: rgba(239, 68, 68, 0.34);
+      --amber: #f59e0b;
+      --amber-bg: #241b0c;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      padding: 18px 14px 72px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 560px;
+      min-width: 0;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .head h1 {
+      margin: 0;
+      font-size: 1.48rem;
+      font-weight: 850;
+      letter-spacing: -0.025em;
+      overflow-wrap: anywhere;
+    }
+
+    .head p {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .reset-btn {
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.84rem;
+      font-weight: 750;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .reset-btn:hover {
+      background: #33250e;
+      border-color: var(--amber);
+      color: #fef3c7;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.97);
+    }
+
+    .card {
+      background: linear-gradient(180deg, #111d30 0%, var(--card) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 16px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .wand-center {
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .wand-btn {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      background: radial-gradient(circle at 35% 28%, #1c3457 0%, #08101c 80%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(14, 165, 233, 0.22);
+      transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .wand-btn:active {
+      transform: scale(0.96);
+    }
+
+    .wand-btn[aria-pressed="true"] {
+      border-color: var(--green);
+      background: radial-gradient(circle at 35% 28%, rgba(34, 197, 94, 0.34) 0%, #071b11 82%);
+      box-shadow: 0 0 38px var(--green-glow);
+    }
+
+    .wand-svg {
+      width: 82px;
+      height: 76px;
+      overflow: visible;
+    }
+
+    .spray-group {
+      opacity: 0.45;
+      transition: opacity 0.2s ease;
+    }
+
+    .wand-btn[aria-pressed="true"] .spray-group {
+      opacity: 1;
+    }
+
+    .spray-cone {
+      fill: rgba(56, 189, 248, 0.14);
+    }
+
+    .wand-btn[aria-pressed="true"] .spray-cone {
+      fill: rgba(34, 197, 94, 0.2);
+    }
+
+    .spray-streak {
+      stroke-dasharray: 12 10;
+    }
+
+    .wand-btn[aria-pressed="true"] .spray-streak {
+      animation: waterStream 0.65s linear infinite;
+    }
+
+    .wand-btn[aria-pressed="true"] .spray-droplet {
+      animation: waterDroplet 0.75s ease-out infinite;
+    }
+
+    @keyframes waterStream {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -22; }
+    }
+
+    @keyframes waterDroplet {
+      0% { transform: translate(0, 0); opacity: 1; }
+      100% { transform: translate(8px, -5px); opacity: 0.2; }
+    }
+
+    .mic-label {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--accent);
+      overflow-wrap: anywhere;
+    }
+
+    .wand-btn[aria-pressed="true"] + .mic-label {
+      color: var(--green);
+    }
+
+    .scope-box {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 112px;
+      min-height: 112px;
+      max-height: 160px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      resize: none;
+      overflow-y: auto;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .scope-box::placeholder {
+      color: #64748b;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      margin-top: 12px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .estimate-btn {
+      background: linear-gradient(135deg, #38bdf8, var(--accent-dark));
+      color: #04101a;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 850;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+
+    .estimate-btn:active {
+      transform: scale(0.99);
+    }
+
+    .mic-btn {
+      background: linear-gradient(135deg, #0ea5e9, #0369a1);
+      color: #ffffff;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.2);
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .mic-btn.live {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #ffffff;
+      border-color: #fca5a5;
+      box-shadow: 0 0 22px var(--red-glow);
+    }
+
+    .feedback {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .feedback.warn {
+      color: #fbbf24;
+    }
+
+    .feedback.ok {
+      color: #86efac;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+      padding: 14px 6px;
+    }
+
+    .line-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .line-item:last-child {
+      border-bottom: none;
+    }
+
+    .line-title {
+      font-weight: 750;
+      font-size: 0.98rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .line-sub {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .line-price {
+      font-weight: 850;
+      font-size: 1.02rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .rm-btn {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .adj-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .adj-btn {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 6px;
+      font-size: 0.86rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .adj-btn[data-adj].active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #bae6fd;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+    }
+
+    #clearAdjBtn.active {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: var(--green);
+      color: #86efac;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.2);
+    }
+
+    .total-row {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .total-lbl {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .total-amt {
+      font-size: clamp(1.6rem, 7vw, 2.15rem);
+      font-weight: 900;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .map-toggle-btn {
+      width: 100%;
+      background: var(--card);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .map-panel {
+      display: none;
+      margin-top: 12px;
+      gap: 10px;
+    }
+
+    .map-panel.open {
+      display: grid;
+    }
+
+    .map-search-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+    }
+
+    .map-input {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+
+    .map-mini-btn {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      font-weight: 750;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #skyMap {
+      width: 100%;
+      height: 250px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #08101c;
+    }
+
+    .map-readout {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .map-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #041309;
+      border: 0;
+      border-radius: 15px;
+      padding: 16px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .share-card {
+      display: none;
+      background: var(--card-elev);
+      border: 1px solid var(--green);
+      border-radius: 15px;
+      padding: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .share-card.show {
+      display: grid;
+      gap: 10px;
+    }
+
+    .sms-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--accent);
+      color: #04101a;
+      text-decoration: none;
+      font-weight: 900;
+      padding: 13px;
+      border-radius: 11px;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="head">
+      <div>
+        <h1>Wash Pro Quote</h1>
+        <p>Speak or type buildings, homes, driveways, fences, &amp; sq ft</p>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn">Reset</button>
+    </header>
+
+    <section class="card">
+      <div class="wand-center">
+        <button type="button" class="wand-btn" id="wandBtn" aria-pressed="false" aria-label="Tap wand to speak job scope">
+          <svg class="wand-svg" viewBox="0 0 165 150" aria-hidden="true">
+            <path
+              d="M24 94 C12 106, 15 129, 38 130 L63 130 C74 130, 77 117, 70 107"
+              fill="none"
+              stroke="#cbd5e1"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path d="M31 92 L41 119 L54 115 L47 97 L52 94 L44 86 Z" fill="#f97316" />
+            <rect x="38" y="99" width="6.5" height="12" rx="1.5" transform="rotate(-18 41 105)" fill="#090d16" />
+            <path d="M50 89 L56 103" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" />
+            <rect x="23" y="78" width="23" height="14" rx="3" transform="rotate(-31 34 85)" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
+            <line x1="40" y1="80" x2="96" y2="46" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round" />
+            <rect x="94" y="38" width="15" height="15" rx="2.5" transform="rotate(-31 101 45)" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5" />
+            <g class="spray-group">
+              <polygon class="spray-cone" points="109,42 157,5 161,73" />
+              <line class="spray-streak" x1="109" y1="40" x2="150" y2="6" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" />
+              <line class="spray-streak" x1="110" y1="43" x2="158" y2="25" stroke="#7dd3fc" stroke-width="4.8" stroke-linecap="round" />
+              <line class="spray-streak" x1="110" y1="45" x2="158" y2="46" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" />
+              <line class="spray-streak" x1="109" y1="47" x2="153" y2="67" stroke="#0284c7" stroke-width="4.2" stroke-linecap="round" />
+              <circle class="spray-droplet" cx="135" cy="11" r="2.8" fill="#ffffff" />
+              <circle class="spray-droplet" cx="146" cy="18" r="2.6" fill="#7dd3fc" />
+              <circle class="spray-droplet" cx="150" cy="35" r="2.8" fill="#38bdf8" />
+              <circle class="spray-droplet" cx="145" cy="55" r="2.6" fill="#7dd3fc" />
+              <circle class="spray-droplet" cx="134" cy="65" r="2.5" fill="#e0f2fe" />
+            </g>
+          </svg>
+        </button>
+
+        <div class="mic-label" id="micLabel">Tap wand to speak</div>
+      </div>
+
+      <textarea
+        id="scopeBox"
+        class="scope-box"
+        placeholder='Example: "Two-story home 25,000 square feet soft washed, 1,200 sq ft driveway, and 600 sq ft fence"'
+      ></textarea>
+
+      <div class="controls">
+        <button type="button" class="estimate-btn" id="estimateBtn">Estimate From Speech</button>
+        <button type="button" class="mic-btn" id="micBtn">Start Mic</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+    </section>
+
+    <section class="card">
+      <div id="quoteItems">
+        <div class="empty-state">Speak or describe the job to build a quote.</div>
+      </div>
+
+      <div class="adj-grid">
+        <button type="button" class="adj-btn" data-adj="-15">-$15</button>
+        <button type="button" class="adj-btn" data-adj="-25">-$25</button>
+        <button type="button" class="adj-btn" data-adj="-50">-$50</button>
+        <button type="button" class="adj-btn" id="clearAdjBtn">No Adj</button>
+      </div>
+
+      <div class="total-row">
+        <span class="total-lbl">Estimated Total</span>
+        <span class="total-amt" id="totalAmt">—</span>
+      </div>
+    </section>
+
+    <section class="card" style="padding: 14px 16px;">
+      <button type="button" class="map-toggle-btn" id="mapToggleBtn" aria-expanded="false">
+        Sky Map Pinpoint &amp; Area Measure
+      </button>
+
+      <div class="map-panel" id="mapPanel">
+        <div class="map-search-row">
+          <input type="text" id="mapAddrInput" class="map-input" placeholder="Address or city/ZIP" />
+          <button type="button" class="map-mini-btn" id="findAddrBtn">Find</button>
+          <button type="button" class="map-mini-btn" id="myLocBtn">My GPS</button>
+        </div>
+
+        <div id="skyMap"></div>
+        <div class="map-readout" id="mapReadout">Tap the satellite map to drop pins around a building, driveway, fence, or patio (3+ pins measures sq ft).</div>
+
+        <div class="map-actions">
+          <button type="button" class="map-mini-btn" id="undoPinBtn">Undo Pin</button>
+          <button type="button" class="map-mini-btn" id="clearPinsBtn">Clear Pins</button>
+        </div>
+        <button type="button" class="map-mini-btn" id="useAreaBtn" style="width: 100%; background: rgba(56,189,248,0.14); border-color: var(--accent); color: #bae6fd;">
+          Add Measured Sq Ft to Scope
+        </button>
+      </div>
+    </section>
+
+    <section class="card" style="padding: 14px 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <div style="font-weight:850; font-size:0.98rem;">Daily Job Backup &amp; Export</div>
+          <div id="dailyLogMeta" style="font-size:0.8rem; color:var(--muted); margin-top:2px;">0 jobs logged today</div>
+        </div>
+        <button type="button" class="map-mini-btn" id="exportCsvBtn">Export CSV</button>
+      </div>
+
+      <div class="map-actions" style="margin-top:10px;">
+        <button type="button" class="map-mini-btn" id="exportJsonBtn">Export JSON Backup</button>
+        <button type="button" class="map-mini-btn" id="shareDayBtn">Share / Copy Day</button>
+      </div>
+    </section>
+
+    <button type="button" class="cta-btn" id="sendBtn">Send Quote</button>
+
+    <div class="share-card" id="shareCard">
+      <div style="font-weight: 800; color: #86efac;">Quote link copied</div>
+      <a href="#" class="sms-btn" id="smsOut">Open Text Message</a>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    let items = [];
+    let adj = 0;
+    let listening = false;
+    let finalBuf = "";
+
+    const wandBtn = document.getElementById("wandBtn");
+    const micBtn = document.getElementById("micBtn");
+    const micLabel = document.getElementById("micLabel");
+    const scopeBox = document.getElementById("scopeBox");
+    const estimateBtn = document.getElementById("estimateBtn");
+    const feedback = document.getElementById("feedback");
+    const quoteItems = document.getElementById("quoteItems");
+    const totalAmt = document.getElementById("totalAmt");
+    const shareCard = document.getElementById("shareCard");
+    const smsOut = document.getElementById("smsOut");
+    const adjButtons = Array.from(document.querySelectorAll(".adj-btn[data-adj]"));
+    const clearAdjBtn = document.getElementById("clearAdjBtn");
+
+    function keepScopeVisible() {
+      scopeBox.scrollLeft = 0;
+      scopeBox.scrollTop = scopeBox.scrollHeight;
+    }
+
+    function syncMicVisualState(isLive) {
+      listening = isLive;
+      wandBtn.setAttribute("aria-pressed", String(isLive));
+      micBtn.classList.toggle("live", isLive);
+      micBtn.textContent = isLive ? "Stop Mic" : "Start Mic";
+      micLabel.textContent = isLive ? "Listening — speak normally" : "Tap wand to speak";
+    }
+
+    function syncAdjButtons() {
+      adjButtons.forEach((b) => {
+        b.classList.toggle("active", adj !== 0 && Number(b.dataset.adj) === adj);
+      });
+      clearAdjBtn.classList.toggle("active", adj === 0 && items.length > 0);
+    }
+
+    function setFeedback(msg, kind = "") {
+      feedback.textContent = msg;
+      feedback.className = kind ? `feedback ${kind}` : "feedback";
+    }
+
+    function normalizePhrase(raw) {
+      return raw
+        .toLowerCase()
+        .replace(/(\d),(\d{3})\b/g, "$1$2")
+        .replace(/[-–—]/g, " ")
+        .replace(/\b(soft\s*wash(?:ed|ing)?|house\s*wash)\b/g, " soft_wash ")
+        .replace(/\b(commercial\s*building|storefront|shop|warehouse|office|apartment|condo|duplex|townhouse|building|edificio|bodega|local)\b/g, " building ")
+        .replace(/\b(la\s+casa|casa|la\s+casita|casita|crib|c\s*house|mansion|home|siding|brick|stucco|hardie|hardiplank)\b/g, " house ")
+        .replace(/\b(la\s+entrada|entrada|cochera|cemento|cement|concreto|concrete|slab|pad|apron)\b/g, " driveway ")
+        .replace(/\b(banqueta|acera|side\s*walk|sidewalk|walk\s*way|walkway|front\s*path|steps|escalones)\b/g, " walkway ")
+        .replace(/\b(cordon|cordón|curbs|curb)\b/g, " curb ")
+        .replace(/\b(pea\s*gravel|pebble\s*gravel|gravel\s*path|gravel\s*bed)\b/g, " pea_gravel ")
+        .replace(/\b(pool\s*deck|pool\s*area|swimming\s*pool|alberca)\b/g, " pool_deck ")
+        .replace(/\b(el\s+patio|patio|porche|porch|deck|lanai|pergola)\b/g, " patio ")
+        .replace(/\b(cerca|valla|fence|fencing)\b/g, " fence ")
+        .replace(/\b(techo|roof|shingles|canalones|gutters|gutter)\b/g, " roof ")
+        .replace(/\b(dos\s+pisos|dos\s+niveles|two\s*story|2\s*story|second\s*story|double\s*story)\b/g, " two story ")
+        .replace(/\b(un\s+piso|un\s+nivel|one\s*story|1\s*story|single\s*story)\b/g, " one story ")
+        .replace(/\b(two\s*car|2\s*car|double\s*car)\b/g, " two car ")
+        .replace(/\b(three\s*car|3\s*car|triple\s*car)\b/g, " three car ")
+        .replace(/\b(one\s*car|1\s*car|single\s*car)\b/g, " one car ")
+        .replace(/\b(not\s*long|short|standard|normal|regular|average)\b/g, " standard ")
+        .replace(/\b(long\s*driveway|very\s*long|extra\s*long|long)\b/g, " long ")
+        .replace(/\b(wide|big|large|huge)\b/g, " wide ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function extractAllSqftMentions(text) {
+      const mentions = [];
+      const re = /(\d+)\s*(?:sq\s*ft|sqft|square\s*feet|pies\s*cuadrados|pies)/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const val = Number(m[1]);
+        if (val > 0) {
+          mentions.push({ value: val, index: m.index });
+        }
+      }
+      return mentions;
+    }
+
+    function findSqftForSurface(text, surfaceRegex, mentions, fallbackGlobalSqft) {
+      const match = surfaceRegex.exec(text);
+      if (match && mentions.length) {
+        const pos = match.index;
+        let best = null;
+        let bestDist = Infinity;
+        for (const item of mentions) {
+          const dist = Math.abs(item.index - pos);
+          if (dist < bestDist && dist <= 55) {
+            bestDist = dist;
+            best = item.value;
+          }
+        }
+        if (best !== null) return best;
+      }
+      return fallbackGlobalSqft;
+    }
+
+    function parseScope(raw) {
+      const text = normalizePhrase(raw);
+      if (!text) return [];
+
+      const out = [];
+      const mentions = extractAllSqftMentions(text);
+      const globalSqft = mentions.length ? mentions[0].value : 0;
+
+      const twoStory = /\b(two\s*story)\b/.test(text);
+      const oneStory = /\b(one\s*story)\b/.test(text);
+      const hasSoftWash = /\b(soft_wash)\b/.test(text);
+      const hasBuilding = /\b(building)\b/.test(text);
+      const hasHouse = /\b(house)\b/.test(text);
+
+      const hasAnySurface = /\b(building|house|soft_wash|driveway|walkway|curb|pea_gravel|pool_deck|patio|fence|roof)\b/.test(text);
+
+      if (hasBuilding) {
+        const isTwo = twoStory && !oneStory;
+        const rate = isTwo ? 0.19 : 0.15;
+        const baseMin = isTwo ? 360 : 250;
+        const sqft = findSqftForSurface(text, /\b(building)\b/, mentions, globalSqft);
+        const price = sqft > 0 ? Math.max(baseMin, Math.round(sqft * rate)) : (isTwo ? 450 : 300);
+        const note = sqft > 0
+          ? `~${sqft.toLocaleString()} sq ft ($${rate.toFixed(2)}/sq ft ${hasSoftWash ? "soft wash" : "building wash"})`
+          : (isTwo ? "2-story building wash rate" : "1-story building wash rate");
+        out.push({
+          name: isTwo
+            ? (hasSoftWash ? "2-Story Building Soft Wash" : "2-Story Building Wash")
+            : (hasSoftWash ? "1-Story Building Soft Wash" : "1-Story Building Wash"),
+          note,
+          price
+        });
+      } else if (twoStory || oneStory || hasHouse || hasSoftWash || (!hasAnySurface && globalSqft > 0)) {
+        const isTwo = twoStory && !oneStory;
+        const rate = isTwo ? 0.18 : 0.14;
+        const baseMin = isTwo ? 325 : 225;
+        const sqft = findSqftForSurface(text, /\b(house|soft_wash)\b/, mentions, globalSqft);
+        const price = sqft > 0 ? Math.max(baseMin, Math.round(sqft * rate)) : (isTwo ? 350 : 235);
+        const note = sqft > 0
+          ? `~${sqft.toLocaleString()} sq ft ($${rate.toFixed(2)}/sq ft ${hasSoftWash ? "soft wash" : "home wash"})`
+          : (isTwo ? "2-story soft-wash / home rate" : "1-story soft-wash / home rate");
+        out.push({
+          name: isTwo
+            ? (hasSoftWash ? "2-Story Home Soft Wash" : "2-Story House Wash")
+            : (hasSoftWash ? "1-Story Home Soft Wash" : "1-Story House Wash"),
+          note,
+          price
+        });
+      }
+
+      if (/\b(driveway)\b/.test(text)) {
+        const sqft = findSqftForSurface(text, /\b(driveway)\b/, mentions, 0);
+        if (sqft > 0) {
+          const rate = 0.22;
+          const price = Math.max(95, Math.round(sqft * rate));
+          out.push({
+            name: "Driveway Wash",
+            note: `~${sqft.toLocaleString()} sq ft ($${rate.toFixed(2)}/sq ft concrete rate)`,
+            price
+          });
+        } else {
+          let price = 115;
+          let note = "Standard driveway rate";
+
+          if (/\b(three\s*car)\b/.test(text)) {
+            price = 175;
+            note = "3-car driveway rate";
+          } else if (/\b(two\s*car)\b/.test(text)) {
+            price = 145;
+            note = "2-car driveway rate";
+          } else if (/\b(one\s*car)\b/.test(text)) {
+            price = 95;
+            note = "Standard 1-car driveway rate";
+          }
+
+          if (/\b(long)\b/.test(text) && !/\b(standard)\b/.test(text)) {
+            price += 40;
+            note += ", long length";
+          } else if (/\b(standard)\b/.test(text) && /\b(one\s*car)\b/.test(text)) {
+            note = "Standard 1-car, normal length";
+          }
+
+          if (/\b(wide)\b/.test(text) && !/\b(one\s*car)\b/.test(text)) {
+            price += 25;
+            note += ", wide";
+          }
+
+          out.push({ name: "Driveway Wash", note, price });
+        }
+      }
+
+      const hasWalk = /\b(walkway)\b/.test(text);
+      const hasCurb = /\b(curb)\b/.test(text);
+      if (hasWalk && hasCurb) {
+        const sqft = findSqftForSurface(text, /\b(walkway|curb)\b/, mentions, 0);
+        if (sqft > 0) {
+          const price = Math.max(55, Math.round(sqft * 0.20));
+          out.push({
+            name: "Walkway & Curb",
+            note: `~${sqft.toLocaleString()} sq ft ($0.20/sq ft path & curb rate)`,
+            price
+          });
+        } else {
+          out.push({ name: "Walkway & Curb", note: "Combined path & curb rate", price: 55 });
+        }
+      } else if (hasWalk) {
+        const sqft = findSqftForSurface(text, /\b(walkway)\b/, mentions, 0);
+        if (sqft > 0) {
+          const price = Math.max(35, Math.round(sqft * 0.20));
+          out.push({
+            name: "Walkway",
+            note: `~${sqft.toLocaleString()} sq ft ($0.20/sq ft walkway rate)`,
+            price
+          });
+        } else {
+          out.push({ name: "Walkway", note: "Standard walkway rate", price: 35 });
+        }
+      } else if (hasCurb) {
+        const sqft = findSqftForSurface(text, /\b(curb)\b/, mentions, 0);
+        if (sqft > 0) {
+          const price = Math.max(30, Math.round(sqft * 0.20));
+          out.push({
+            name: "Curb",
+            note: `~${sqft.toLocaleString()} sq ft ($0.20/sq ft curb rate)`,
+            price
+          });
+        } else {
+          out.push({ name: "Curb", note: "Curb line wash rate", price: 30 });
+        }
+      }
+
+      if (/\b(pea_gravel)\b/.test(text)) {
+        const sqft = findSqftForSurface(text, /\b(pea_gravel)\b/, mentions, 0);
+        if (sqft > 0) {
+          const price = Math.max(65, Math.round(sqft * 0.16));
+          out.push({
+            name: "Pea Gravel Area / Border",
+            note: `~${sqft.toLocaleString()} sq ft ($0.16/sq ft low-pressure rinse; avoid blasting stone)`,
+            price
+          });
+        } else {
+          out.push({
+            name: "Pea Gravel Area / Border",
+            note: "Low-pressure rinse / edge cleanup (avoid blasting loose stone)",
+            price: 65
+          });
+        }
+      }
+
+      if (/\b(pool_deck)\b/.test(text)) {
+        const sqft = findSqftForSurface(text, /\b(pool_deck)\b/, mentions, 0);
+        if (sqft > 0) {
+          const price = Math.max(145, Math.round(sqft * 0.25));
+          out.push({
+            name: "Pool Deck",
+            note: `~${sqft.toLocaleString()} sq ft ($0.25/sq ft pool deck rate)`,
+            price
+          });
+        } else {
+          out.push({ name: "Pool Deck", note: "Standard pool deck rate", price: 145 });
+        }
+      } else if (/\b(patio)\b/.test(text)) {
+        const sqft = findSqftForSurface(text, /\b(patio)\b/, mentions, 0);
+        if (sqft > 0) {
+          const price = Math.max(110, Math.round(sqft * 0.22));
+          out.push({
+            name: "Patio / Deck",
+            note: `~${sqft.toLocaleString()} sq ft ($0.22/sq ft patio/deck rate)`,
+            price
+          });
+        } else {
+          out.push({ name: "Patio / Deck", note: "Standard patio/deck rate", price: 110 });
+        }
+      }
+
+      if (/\b(fence)\b/.test(text)) {
+        const sqft = findSqftForSurface(text, /\b(fence)\b/, mentions, 0);
+        if (sqft > 0) {
+          const price = Math.max(155, Math.round(sqft * 0.30));
+          out.push({
+            name: "Fence Wash",
+            note: `~${sqft.toLocaleString()} sq ft ($0.30/sq ft fence wash rate)`,
+            price
+          });
+        } else {
+          out.push({ name: "Fence Wash", note: "Standard fence wash rate", price: 155 });
+        }
+      }
+
+      if (/\b(roof)\b/.test(text)) {
+        const sqft = findSqftForSurface(text, /\b(roof)\b/, mentions, 0);
+        if (sqft > 0) {
+          const price = Math.max(325, Math.round(sqft * 0.28));
+          out.push({
+            name: "Roof Soft Wash",
+            note: `~${sqft.toLocaleString()} sq ft ($0.28/sq ft roof treatment rate)`,
+            price
+          });
+        } else {
+          out.push({ name: "Roof Soft Wash", note: "Standard roof treatment rate", price: 325 });
+        }
+      }
+
+      return out;
+    }
+
+    function renderQuote() {
+      syncAdjButtons();
+      if (!items.length) {
+        quoteItems.innerHTML = `<div class="empty-state">Speak or describe the job to build a quote.</div>`;
+        totalAmt.textContent = "—";
+        return;
+      }
+
+      quoteItems.innerHTML = items.map((it, idx) => `
+        <div class="line-item">
+          <div class="line-title">
+            ${it.name}
+            <span class="line-sub">${it.note}</span>
+          </div>
+          <div class="line-price">$${it.price}</div>
+          <button type="button" class="rm-btn" data-idx="${idx}">Remove</button>
+        </div>
+      `).join("");
+
+      const raw = items.reduce((s, it) => s + it.price, 0);
+      const finalTotal = Math.max(0, raw + adj);
+      totalAmt.textContent = `$${finalTotal}`;
+    }
+
+    function runEstimate() {
+      const text = scopeBox.value.trim();
+      finalBuf = text;
+      keepScopeVisible();
+      if (!text) {
+        items = [];
+        adj = 0;
+        renderQuote();
+        setFeedback("Type or speak a job first (for example: two-story home 25,000 square feet soft washed).", "warn");
+        scopeBox.focus();
+        return;
+      }
+
+      const parsed = parseScope(text);
+      if (!parsed.length) {
+        items = [];
+        adj = 0;
+        renderQuote();
+        setFeedback("No wash surfaces matched yet—try words like building, house, driveway, walkway, curb, pea gravel, patio, pool deck, fence, or roof.", "warn");
+        return;
+      }
+
+      items = parsed;
+      renderQuote();
+      setFeedback(`Estimated ${parsed.length} item${parsed.length > 1 ? "s" : ""} from text.`, "ok");
+    }
+
+    estimateBtn.addEventListener("click", runEstimate);
+
+    scopeBox.addEventListener("input", () => {
+      finalBuf = scopeBox.value;
+      keepScopeVisible();
+    });
+
+    scopeBox.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        runEstimate();
+      }
+    });
+
+    quoteItems.addEventListener("click", (e) => {
+      if (e.target.classList.contains("rm-btn")) {
+        items.splice(Number(e.target.dataset.idx), 1);
+        if (!items.length) adj = 0;
+        renderQuote();
+      }
+    });
+
+    adjButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!items.length) {
+          setFeedback("Add a job first before applying a price adjustment.", "warn");
+          return;
+        }
+        const delta = Number(btn.dataset.adj);
+        adj = adj === delta ? 0 : adj + delta;
+        renderQuote();
+      });
+    });
+
+    clearAdjBtn.addEventListener("click", () => {
+      adj = 0;
+      renderQuote();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      items = [];
+      adj = 0;
+      finalBuf = "";
+      scopeBox.value = "";
+      shareCard.classList.remove("show");
+      setFeedback("");
+      renderQuote();
+    });
+
+    let mapObj = null;
+    let mapPoly = null;
+    let mapMarkers = [];
+    let pinPoints = [];
+    let measuredSqft = 0;
+
+    const mapToggleBtn = document.getElementById("mapToggleBtn");
+    const mapPanel = document.getElementById("mapPanel");
+    const mapReadout = document.getElementById("mapReadout");
+
+    function computePolygonMetrics(pts) {
+      if (pts.length < 2) return { areaSqft: 0, perimFt: 0 };
+      const lat0 = pts[0].lat * Math.PI / 180;
+      const mPerDegLat = 111132.92 - 559.82 * Math.cos(2 * lat0) + 1.175 * Math.cos(4 * lat0);
+      const mPerDegLng = 111412.84 * Math.cos(lat0) - 93.5 * Math.cos(3 * lat0);
+
+      const xy = pts.map((p) => ({
+        x: (p.lng - pts[0].lng) * mPerDegLng,
+        y: (p.lat - pts[0].lat) * mPerDegLat
+      }));
+
+      let perimM = 0;
+      for (let i = 1; i < xy.length; i++) {
+        perimM += Math.hypot(xy[i].x - xy[i - 1].x, xy[i].y - xy[i - 1].y);
+      }
+      if (xy.length >= 3) {
+        perimM += Math.hypot(xy[0].x - xy[xy.length - 1].x, xy[0].y - xy[xy.length - 1].y);
+      }
+
+      let areaM2 = 0;
+      if (xy.length >= 3) {
+        let twiceArea = 0;
+        for (let i = 0; i < xy.length; i++) {
+          const j = (i + 1) % xy.length;
+          twiceArea += xy[i].x * xy[j].y - xy[j].x * xy[i].y;
+        }
+        areaM2 = Math.abs(twiceArea) * 0.5;
+      }
+
+      return {
+        areaSqft: Math.round(areaM2 * 10.7639),
+        perimFt: Math.round(perimM * 3.28084)
+      };
+    }
+
+    function redrawPins() {
+      if (!mapObj) return;
+      mapMarkers.forEach((m) => mapObj.removeLayer(m));
+      mapMarkers = [];
+      if (mapPoly) {
+        mapObj.removeLayer(mapPoly);
+        mapPoly = null;
+      }
+
+      pinPoints.forEach((pt, i) => {
+        const m = L.circleMarker([pt.lat, pt.lng], {
+          radius: 6,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: "#38bdf8",
+          fillOpacity: 1
+        }).addTo(mapObj).bindTooltip(`${i + 1}`, { permanent: false });
+        mapMarkers.push(m);
+      });
+
+      if (pinPoints.length >= 3) {
+        mapPoly = L.polygon(pinPoints.map((p) => [p.lat, p.lng]), {
+          color: "#22c55e",
+          weight: 2,
+          fillColor: "#22c55e",
+          fillOpacity: 0.22
+        }).addTo(mapObj);
+      }
+
+      const { areaSqft, perimFt } = computePolygonMetrics(pinPoints);
+      measuredSqft = areaSqft;
+      if (!pinPoints.length) {
+        mapReadout.textContent = "Tap the satellite map to drop pins around a building, driveway, fence, or patio (3+ pins measures sq ft).";
+      } else if (pinPoints.length < 3) {
+        mapReadout.textContent = `Pins placed: ${pinPoints.length} (~${perimFt.toLocaleString()} ft edge so far). Tap at least 3 points for area.`;
+      } else {
+        mapReadout.textContent = `Approx. area: ${areaSqft.toLocaleString()} sq ft (${perimFt.toLocaleString()} ft around pins — rough overhead estimate).`;
+      }
+    }
+
+    function initSkyMap() {
+      if (mapObj || typeof L === "undefined") return;
+      mapObj = L.map("skyMap", { zoomControl: true }).setView([29.999, -95.262], 17);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 20,
+        attribution: "Imagery © Esri"
+      }).addTo(mapObj);
+
+      mapObj.on("click", (e) => {
+        pinPoints.push({ lat: e.latlng.lat, lng: e.latlng.lng });
+        redrawPins();
+      });
+    }
+
+    mapToggleBtn.addEventListener("click", () => {
+      const nextOpen = !mapPanel.classList.contains("open");
+      mapPanel.classList.toggle("open", nextOpen);
+      mapToggleBtn.setAttribute("aria-expanded", String(nextOpen));
+      if (nextOpen) {
+        initSkyMap();
+        setTimeout(() => { if (mapObj) mapObj.invalidateSize(); }, 80);
+      }
+    });
+
+    document.getElementById("undoPinBtn").addEventListener("click", () => {
+      pinPoints.pop();
+      redrawPins();
+    });
+
+    document.getElementById("clearPinsBtn").addEventListener("click", () => {
+      pinPoints = [];
+      measuredSqft = 0;
+      redrawPins();
+    });
+
+    document.getElementById("myLocBtn").addEventListener("click", () => {
+      if (!navigator.geolocation || !mapObj) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        mapObj.setView([pos.coords.latitude, pos.coords.longitude], 19);
+      }, () => {
+        setFeedback("Location permission blocked—search an address or pan the map.", "warn");
+      });
+    });
+
+    document.getElementById("findAddrBtn").addEventListener("click", async () => {
+      const q = document.getElementById("mapAddrInput").value.trim();
+      if (!q || !mapObj) return;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (data && data[0]) {
+          mapObj.setView([Number(data[0].lat), Number(data[0].lon)], 19);
+        } else {
+          setFeedback("Address not found on map—pan manually or try ZIP code.", "warn");
+        }
+      } catch (_) {
+        setFeedback("Map search unavailable right now—pan or tap the map directly.", "warn");
+      }
+    });
+
+    document.getElementById("useAreaBtn").addEventListener("click", () => {
+      if (measuredSqft < 10) {
+        setFeedback("Drop at least 3 pins around a surface on the map first.", "warn");
+        return;
+      }
+      const addition = `${measuredSqft} sq ft`;
+      scopeBox.value = scopeBox.value.trim()
+        ? `${scopeBox.value.trim()}, ${addition}`
+        : `Building ${addition}`;
+      finalBuf = scopeBox.value;
+      keepScopeVisible();
+      runEstimate();
+    });
+
+    const DAILY_LOG_PREFIX = "washpro_daily_jobs_v1_";
+
+    function formatStamp(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, "0");
+      const yyyy = date.getFullYear();
+      const mm = pad(date.getMonth() + 1);
+      const dd = pad(date.getDate());
+      const hh = pad(date.getHours());
+      const min = pad(date.getMinutes());
+      const ss = pad(date.getSeconds());
+      return {
+        dayKey: `${yyyy}-${mm}-${dd}`,
+        fileStamp: `${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}`,
+        readable: `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`
+      };
+    }
+
+    function getTodayJobs() {
+      const { dayKey } = formatStamp();
+      try {
+        return JSON.parse(localStorage.getItem(DAILY_LOG_PREFIX + dayKey) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveTodayJobs(list) {
+      const { dayKey } = formatStamp();
+      localStorage.setItem(DAILY_LOG_PREFIX + dayKey, JSON.stringify(list));
+      updateDailyLogMeta();
+    }
+
+    function recordQuoteToDailyLog(payload) {
+      const stamp = formatStamp();
+      const current = getTodayJobs();
+      current.push({
+        ...payload,
+        loggedAt: stamp.readable,
+        day: stamp.dayKey
+      });
+      saveTodayJobs(current);
+    }
+
+    function updateDailyLogMeta() {
+      const metaEl = document.getElementById("dailyLogMeta");
+      if (!metaEl) return;
+      const list = getTodayJobs();
+      const dayTotal = list.reduce((sum, q) => sum + (Number(q.total) || 0), 0);
+      metaEl.textContent = list.length
+        ? `${list.length} job${list.length > 1 ? "s" : ""} logged today • $${dayTotal} total`
+        : "0 jobs logged today";
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function buildDailyCsv(list) {
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = [
+        ["Logged Date & Time", "Quote ID", "Scope Items", "Adjustment ($)", "Total ($)"].map(esc).join(",")
+      ];
+      list.forEach((q) => {
+        const scopeSummary = (q.items || []).map((it) => `${it.name} ($${it.price})`).join(" | ");
+        rows.push([
+          q.loggedAt || "",
+          q.id || "",
+          scopeSummary,
+          Number(q.adjustment || 0),
+          Number(q.total || 0)
+        ].map(esc).join(","));
+      });
+      return rows.join("\n");
+    }
+
+    document.getElementById("exportCsvBtn")?.addEventListener("click", () => {
+      const list = getTodayJobs();
+      if (!list.length) {
+        setFeedback("No jobs logged today to export yet—create or send a quote first.", "warn");
+        return;
+      }
+      const { fileStamp } = formatStamp();
+      triggerDownload(buildDailyCsv(list), `wash-pro-jobs-${fileStamp}.csv`, "text/csv;charset=utf-8;");
+      setFeedback(`Exported CSV backup: wash-pro-jobs-${fileStamp}.csv`, "ok");
+    });
+
+    document.getElementById("exportJsonBtn")?.addEventListener("click", () => {
+      const list = getTodayJobs();
+      if (!list.length) {
+        setFeedback("No jobs logged today to back up yet—create or send a quote first.", "warn");
+        return;
+      }
+      const stamp = formatStamp();
+      const bundle = {
+        exportedAt: stamp.readable,
+        day: stamp.dayKey,
+        jobCount: list.length,
+        dayTotal: list.reduce((sum, q) => sum + (Number(q.total) || 0), 0),
+        jobs: list
+      };
+      triggerDownload(
+        JSON.stringify(bundle, null, 2),
+        `wash-pro-backup-${stamp.fileStamp}.json`,
+        "application/json;charset=utf-8;"
+      );
+      setFeedback(`Exported JSON backup: wash-pro-backup-${stamp.fileStamp}.json`, "ok");
+    });
+
+    document.getElementById("shareDayBtn")?.addEventListener("click", async () => {
+      const list = getTodayJobs();
+      if (!list.length) {
+        setFeedback("No jobs logged today to share yet.", "warn");
+        return;
+      }
+      const stamp = formatStamp();
+      const lines = list.map((q) => `• [${q.loggedAt}] ${q.id}: $${q.total} — ${(q.items || []).map((i) => i.name).join(", ")}`);
+      const summary = `Wash Pro Daily Jobs (${stamp.readable})\n` + lines.join("\n");
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `Wash Pro Jobs ${stamp.dayKey}`,
+            text: summary
+          });
+          setFeedback("Daily job log shared.", "ok");
+          return;
+        } catch (_) {}
+      }
+
+      try { await navigator.clipboard.writeText(summary); } catch (_) {}
+      setFeedback("Daily timestamped job log copied to clipboard.", "ok");
+    });
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SR) {
+      recognition = new SR();
+      recognition.lang = "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = true;
+
+      recognition.onstart = () => {
+        syncMicVisualState(true);
+        setFeedback("Listening — tap red Stop Mic or wand when done.");
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const chunk = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalBuf += (finalBuf ? " " : "") + chunk.trim();
+          } else {
+            interim += chunk;
+          }
+        }
+        const combined = [finalBuf, interim.trim()].filter(Boolean).join(" ").trim();
+        scopeBox.value = combined;
+        keepScopeVisible();
+        if (combined) {
+          items = parseScope(combined);
+          renderQuote();
+        }
+      };
+
+      recognition.onerror = (event) => {
+        syncMicVisualState(false);
+        setFeedback(
+          event.error === "not-allowed"
+            ? "Microphone permission blocked—type in the box or tap Estimate From Speech."
+            : "Mic paused—type in the box and tap Estimate From Speech.",
+          "warn"
+        );
+      };
+
+      recognition.onend = () => {
+        syncMicVisualState(false);
+        if (scopeBox.value.trim()) {
+          runEstimate();
+        }
+      };
+    } else {
+      micLabel.textContent = "Type below & tap Estimate From Speech";
+    }
+
+    function toggleMic() {
+      if (!recognition) {
+        scopeBox.focus();
+        setFeedback("Type a job description and tap Estimate From Speech.");
+        return;
+      }
+      if (listening) {
+        recognition.stop();
+        syncMicVisualState(false);
+      } else {
+        finalBuf = scopeBox.value.trim();
+        try {
+          syncMicVisualState(true);
+          recognition.start();
+        } catch (_) {
+          syncMicVisualState(false);
+        }
+      }
+    }
+
+    wandBtn.addEventListener("click", toggleMic);
+    micBtn.addEventListener("click", toggleMic);
+
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      if (!items.length) {
+        setFeedback("Estimate a job first before sending a quote.", "warn");
+        return;
+      }
+      const raw = items.reduce((s, it) => s + it.price, 0);
+      const finalTotal = Math.max(0, raw + adj);
+      const payload = {
+        id: "Q-" + Math.floor(1000 + Math.random() * 9000),
+        items,
+        adjustment: adj,
+        total: finalTotal
+      };
+      recordQuoteToDailyLog(payload);
+
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const base = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
+      const link = `${base}confirm.html?q=${encodeURIComponent(encoded)}`;
+
+      try { await navigator.clipboard.writeText(link); } catch (_) {}
+
+      const msg = `Your wash quote is $${finalTotal}. Tap to confirm: ${link}`;
+      smsOut.href = `sms:?body=${encodeURIComponent(msg)}`;
+      shareCard.classList.add("show");
+      setFeedback("Quote logged & link ready to text.", "ok");
+    });
+
+    updateDailyLogMeta();
+    renderQuote();
+  </script>
+</body>
+</html>

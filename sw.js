@@ -1,6 +1,6 @@
 // Wash Pro Quote service worker. Pages always try the network first, so a new
 // deploy shows up right away; the saved copy is only used when there's no signal.
-const CACHE = "washpro-v12";
+const CACHE = "washpro-v16";
 const CORE = ["/", "/app/", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -20,6 +20,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.pathname.startsWith("/api/")) return; // never cache AI calls
+  if (url.pathname.startsWith("/audio/") || req.headers.has("range")) return; // let music stream normally
   if (url.origin !== location.origin) return;   // map tiles, fonts: browser handles them
   if (req.mode === "navigate" || req.headers.get("accept")?.includes("text/html")) {
     e.respondWith(

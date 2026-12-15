@@ -5,7 +5,7 @@
 // When you add a database, save the status here.
 //
 // Setup in Stripe: Developers > Webhooks > Add endpoint
-//   URL:    https://YOUR-DOMAIN.com/api/webhooks/stripe
+//   URL:    https://washpro.seemydriver.com/api/webhooks/stripe
 //   Events: checkout.session.completed, customer.subscription.updated, customer.subscription.deleted
 // Then copy the "Signing secret" (whsec_...) into Vercel env as STRIPE_WEBHOOK_SECRET.
 

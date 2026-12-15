@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#050608" />
   <title>Wash Pro Quote — Talk the job. Get the price.</title>
   <meta name="description" content="Voice quotes for pressure washers. Tap the wand, talk the job in plain English or Spanish, and text a clean quote in seconds." />
-  <!-- Facebook / text-message link preview. Replace YOUR-DOMAIN.com with your real web address. -->
-  <link rel="canonical" href="https://YOUR-DOMAIN.com/" />
+  <!-- Facebook / text-message link preview. Replace washpro.seemydriver.com with your real web address. -->
+  <link rel="canonical" href="https://washpro.seemydriver.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Wash Pro Quote" />
-  <meta property="og:url" content="https://YOUR-DOMAIN.com/" />
+  <meta property="og:url" content="https://washpro.seemydriver.com/" />
   <meta property="og:title" content="Wash Pro Quote: Talk the job. Get the price." />
   <meta property="og:description" content="Voice quotes for pressure washers. Say the job in English or Spanish, and the quote builds itself and gets texted in seconds. Try it free for 14 days." />
-  <meta property="og:image" content="https://YOUR-DOMAIN.com/img/og-image.jpg" />
-  <meta property="og:image:secure_url" content="https://YOUR-DOMAIN.com/img/og-image.jpg" />
+  <meta property="og:image" content="https://washpro.seemydriver.com/img/og-image.jpg" />
+  <meta property="og:image:secure_url" content="https://washpro.seemydriver.com/img/og-image.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -22,7 +22,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Wash Pro Quote: Talk the job. Get the price." />
   <meta name="twitter:description" content="Voice quotes for pressure washers. English and Spanish. Texted in seconds. 14 days free." />
-  <meta name="twitter:image" content="https://YOUR-DOMAIN.com/img/og-image.jpg" />
+  <meta name="twitter:image" content="https://washpro.seemydriver.com/img/og-image.jpg" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -152,6 +152,11 @@
     .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 900px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .features { grid-template-columns: 1fr; } }
+    .launch-bar { position: relative; z-index: 60; background: #ffd400; color: #000; text-align: center; font-weight: 800; font-size: 0.92rem; padding: 9px 14px; line-height: 1.4; }
+    .launch-bar a { color: #000; font-weight: 900; text-decoration: underline; white-space: nowrap; }
+    .launch-bar .soon-tag { background: #000; color: #ffd400; }
+    .soon-tag { display: inline-block; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: rgba(255,212,0,0.15); color: #ffd400; border: 1px solid rgba(255,212,0,0.45); margin: 0 4px; vertical-align: 1px; }
+    .soon-line { margin-top: 10px; font-size: 0.92rem; }
     .feat { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px; transition: border-color 0.2s ease, transform 0.2s ease; }
     .feat:hover { border-color: rgba(255,212,0,0.45); transform: translateY(-3px); }
     .feat .ic { font-size: 1.7rem; margin-bottom: 10px; }
@@ -197,6 +202,7 @@
   </style>
 </head>
 <body>
+  <div class="launch-bar"><b>🚀 Beta is live.</b> Start your 14 days free today. <span class="soon-tag">Coming this week</span> 🤖 <b>AI</b> Slang Brain: it understands any way you talk. <a href="#pricing">Sign up →</a></div>
   <nav class="nav">
     <div class="wrap">
       <a class="logo" href="/"><img src="/icons/icon-192.png" alt="" /> Wash Pro <b>Quote</b></a>
@@ -307,6 +313,7 @@
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
           <h3>Say it your way</h3>
           <p>Slang, Spanish, "twenty by forty," "the crib's two stories." It picks out every surface and size and prices each one.</p>
+          <p class="soon-line"><span class="soon-tag">Coming this week</span> 🤖 <b>AI Slang Brain</b>: trade talk like "SH the 2 level," "gutter faces" and "black streaks" understood any way you say it.</p>
         </div>
         <div class="step reveal">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></div>
@@ -982,5 +989,6 @@
     }
   });
 </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
