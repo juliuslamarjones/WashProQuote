@@ -1,1 +1,4 @@
-root status: 000
+.vercel
+.vercel/
+.env*
+index.backup.*.html
